@@ -3,7 +3,7 @@
 const normalize=s=>String(s??'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const dateKey=(date=new Date())=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Riga',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);const get=t=>parts.find(p=>p.type===t).value;return `${get('year')}-${get('month')}-${get('day')}`};
 function daily(cards,lang,date=new Date()){
- const key=dateKey(date),m=Number(key.slice(5,7)),d=Number(key.slice(8)),pool=cards.filter(c=>c.language===lang&&c.style!=='humor');
+ const key=dateKey(date),m=Number(key.slice(5,7)),d=Number(key.slice(8)),pool=cards.filter(c=>c.language===lang&&(!c.section||c.section==='greeting')&&c.style!=='humor');
  const season=m===12?['advent','christmas','new-year']:m===1&&d<=7?['new-year','christmas']:m===6&&d>=15&&d<=24?['latvia']:m===11&&d>=10&&d<=18?['latvia']:[];
  const subset=pool.filter(c=>season.includes(c.category));const list=(subset.length?subset:pool).slice().sort((a,b)=>a.id.localeCompare(b.id));const index=Math.floor(Date.parse(key+'T00:00:00Z')/86400000);return list.length?list[((index%list.length)+list.length)%list.length]:null;
 }

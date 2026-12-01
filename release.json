@@ -1,8 +1,1 @@
-{
-  "version": "0.6.1-public-beta",
-  "catalog": 332,
-  "templates": 22,
-  "historicalReferences": 58,
-  "generation": false,
-  "payments": false
-}
+{"version":"0.7.0","visuals":63,"original_vectors":41,"source_photos_and_designs":22,"ready_for_ai":false,"payments":false}
