@@ -1,0 +1,60 @@
+/* Original animated cards: image layers owned by the project, no third-party GIFs. */
+(function(root){
+function encodeGIF(width,height,frames,delay=15){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>1024||height>1024||!frames.length)throw Error('invalid frames');
+ const bytes=[];const byte=x=>bytes.push(x&255),word=x=>{byte(x);byte(x>>8)},ascii=s=>{for(const c of s)byte(c.charCodeAt(0))};
+ ascii('GIF89a');word(width);word(height);byte(0xf7);byte(0);byte(0);
+ for(let i=0;i<256;i++){byte(Math.round(((i>>5)&7)*255/7));byte(Math.round(((i>>2)&7)*255/7));byte(Math.round((i&3)*255/3))}
+ byte(0x21);byte(0xff);byte(11);ascii('NETSCAPE2.0');byte(3);byte(1);word(0);byte(0);
+ for(const frame of frames){
+  if(frame.length!==width*height)throw Error('frame size');
+  byte(0x21);byte(0xf9);byte(4);byte(4);word(delay);byte(0);byte(0);
+  byte(0x2c);word(0);word(0);word(width);word(height);byte(0);byte(8);
+  const packed=[];let acc=0,bits=0;const emit=c=>{acc|=c<<bits;bits+=9;while(bits>=8){packed.push(acc&255);acc>>>=8;bits-=8}};
+  let dict=new Map(),next=258,prefix=frame[0];emit(256);
+  for(let i=1;i<frame.length;i++){
+   const k=frame[i],pair=(prefix<<8)|k,found=dict.get(pair);
+   if(found!==undefined){prefix=found;continue}
+   emit(prefix);dict.set(pair,next++);prefix=k;
+   if(next===511){emit(256);dict=new Map();next=258}
+  }
+  emit(prefix);emit(257);if(bits)packed.push(acc&255);
+  for(let i=0;i<packed.length;i+=255){const n=Math.min(255,packed.length-i);byte(n);for(let j=0;j<n;j++)byte(packed[i+j])}byte(0);
+ }
+ byte(0x3b);return Uint8Array.from(bytes)
+}
+if(typeof module!=='undefined')module.exports={encodeGIF};
+if(typeof document==='undefined')return;
+const pause=()=>new Promise(r=>setTimeout(r,0));
+function quantize(data){const out=new Uint8Array(data.length/4);for(let i=0,j=0;i<data.length;i+=4,j++)out[j]=(Math.round(data[i]*7/255)<<5)|(Math.round(data[i+1]*7/255)<<2)|Math.round(data[i+2]*3/255);return out}
+function paint(ctx,w,h,phase,theme){
+ const n=theme==='snow'?38:20;
+ for(let i=0;i<n;i++){const x=((i*137+59)%991)/991*w;const y=theme==='snow'?(((i*263+29)%997)/997+phase)%1*h:((i*263+29)%997)/997*h;
+  if(theme!=='snow'&&x>w*.18&&x<w*.82&&(y<h*.33||y>h*.64))continue;
+  const pulse=.5+.5*Math.sin(phase*Math.PI*2+i*1.7),r=w*(.003+.009*pulse);
+  ctx.save();ctx.globalAlpha=.3+.65*pulse;ctx.fillStyle=theme==='snow'?'#ffffff':theme==='hearts'?'#ffb3cf':'#fff3b1';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=r*1.7;ctx.beginPath();
+  if(theme==='snow'){ctx.arc(x,y,r*.6,0,Math.PI*2)}
+  else if(theme==='hearts'){ctx.moveTo(x,y+r);ctx.bezierCurveTo(x-r*2,y-r*.2,x-r,y-r*1.8,x,y-r*.6);ctx.bezierCurveTo(x+r,y-r*1.8,x+r*2,y-r*.2,x,y+r)}
+  else {ctx.moveTo(x,y-r*2);ctx.lineTo(x+r*.35,y-r*.35);ctx.lineTo(x+r*2,y);ctx.lineTo(x+r*.35,y+r*.35);ctx.lineTo(x,y+r*2);ctx.lineTo(x-r*.35,y+r*.35);ctx.lineTo(x-r*2,y);ctx.lineTo(x-r*.35,y-r*.35);ctx.closePath()}
+  ctx.fill();ctx.restore()
+ }
+}
+async function animateCanvas(source,theme,onProgress){
+ const ratio=source.height/source.width,w=384,h=Math.min(640,Math.max(216,Math.round(w*ratio))),c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});const frames=[];
+ for(let i=0;i<16;i++){ctx.drawImage(source,0,0,w,h);paint(ctx,w,h,i/16,theme);frames.push(quantize(ctx.getImageData(0,0,w,h).data));onProgress?.(i+1,16);if(i%2===1)await pause()}
+ return new Blob([encodeGIF(w,h,frames,16)],{type:'image/gif'})
+}
+const options=[['whatsapp-morning','sparkles'],['whatsapp-birthday','hearts'],['whatsapp-night','sparkles'],['whatsapp-christmas','snow'],['whatsapp-name-day','hearts'],['whatsapp-jubilee','sparkles']];
+const panel=$('animationPanel'),grid=$('animationGrid');
+const copy=()=>lang==='ru'?{heading:'Живые открытки · GIF',note:'Оригинальная анимация: блёстки, сердечки и снег. Скачивается настоящим GIF-файлом, а не видео.',make:'Создать GIF',download:'Скачать GIF',share:'Отправить GIF',working:'Создаём кадры',error:'Не удалось создать GIF. Повторите попытку.',quick:'GIF-открытки',editor:'Анимировать открытку (GIF)',sparkles:'Мерцание',hearts:'Сердечки',snow:'Снег'}:{heading:'Animētas kartītes · GIF',note:'Oriģinālas animācijas: mirdzums, sirsniņas un sniegs. Lejupielāde īstā GIF formātā.',make:'Izveidot GIF',download:'Lejupielādēt GIF',share:'Nosūtīt GIF',working:'Veidojam kadrus',error:'GIF neizdevās izveidot. Mēģiniet vēlreiz.',quick:'GIF kartītes',editor:'Animēt kartīti (GIF)',sparkles:'Mirdzums',hearts:'Sirsniņas',snow:'Sniegs'};
+const note=el('p');note.className='note';grid.before(note);
+const urls=new Map(),cache=new Map();
+async function share(blob,name){const file=new File([blob],name,{type:'image/gif'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+async function source(t,locale){const im=new Image();im.src=t.asset;await im.decode();const c=document.createElement('canvas');c.width=c.height=768;const v=t.variants[0][locale];drawCollection(c,im,t,v.top,v.bottom,'',t.color);return c}
+function renderGIFs(){if(view!=='catalog')return;const l=copy();panel.hidden=false;$('animationHeading').textContent=l.heading;note.textContent=l.note;grid.replaceChildren();for(const [id,theme] of options){const t=VISUALS.find(x=>x.id===id);if(!t)continue;const key=id+lang,locale=lang;const card=el('article');card.className='card';const img=el('img');img.alt=t[locale];img.loading='lazy';img.style.objectFit='contain';img.src=urls.get(key)||t.thumb;if(!urls.has(key))collectionThumb(t,locale).then(u=>{if(!urls.has(key))img.src=u}).catch(()=>{});const body=el('div');body.className='card-body';body.append(el('h3',t[locale]),el('small',l[theme]));const actions=el('div');actions.className='actions';const b=el('button',l.make),d=el('a',l.download),sh=el('button',l.share),status=el('p');status.className='note';status.setAttribute('role','status');b.className='primary';d.download=id+'-'+locale+'.gif';d.hidden=!urls.has(key);sh.hidden=d.hidden;if(urls.has(key))d.href=urls.get(key);sh.onclick=()=>share(cache.get(key),d.download);b.onclick=async()=>{b.disabled=true;try{let blob=cache.get(key);if(!blob){blob=await animateCanvas(await source(t,locale),theme,(i,n)=>status.textContent=l.working+' '+i+'/'+n);cache.set(key,blob);urls.set(key,URL.createObjectURL(blob))}img.src=urls.get(key);d.href=img.src;d.hidden=sh.hidden=false;b.hidden=true;status.textContent='GIF · '+Math.round(blob.size/1024)+' KB'}catch{status.textContent=l.error}finally{b.disabled=false}};if(urls.has(key))b.hidden=true;actions.append(b,d,sh);body.append(actions,status);card.append(img,body);grid.append(card)}}
+const quick=el('button');quick.id='quickGIF';$('quickStart').append(quick);quick.onclick=()=>{pickView('catalog');panel.scrollIntoView({behavior:'smooth'})};
+const editor=el('button'),themeSelect=el('select');editor.type='button';themeSelect.setAttribute('aria-label','GIF effect');for(const v of ['sparkles','hearts','snow']){const opt=el('option');opt.value=v;themeSelect.append(opt)}$('creativeSave').after(themeSelect,editor);
+editor.onclick=async()=>{const l=copy();editor.disabled=true;try{if($('creativeSave').disabled)throw Error();const canvas=$('creativeCanvas'),snap=document.createElement('canvas');snap.width=canvas.width;snap.height=canvas.height;snap.getContext('2d').drawImage(canvas,0,0);const blob=await animateCanvas(snap,themeSelect.value,(i,n)=>$('creativeStatus').textContent=l.working+' '+i+'/'+n);await share(blob,'ot-dushi-animated.gif');$('creativeStatus').textContent='GIF · '+Math.round(blob.size/1024)+' KB'}catch{$('creativeStatus').textContent=l.error}finally{editor.disabled=false}};
+const sync=()=>{const l=copy();quick.textContent=l.quick;editor.textContent=l.editor;for(const opt of themeSelect.options)opt.textContent=l[opt.value];renderGIFs()};
+const priorDaily=renderDaily;renderDaily=function(){priorDaily();sync()};const priorView=pickView;pickView=function(next){priorView(next);sync()};for(const k of ['catalog','memes','design','studio','favorites'])$('tab-'+k).onclick=()=>pickView(k);sync();
+})(typeof window==='undefined'?globalThis:window);
