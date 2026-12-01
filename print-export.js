@@ -1,0 +1,8 @@
+(function(root){
+const table=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function crc(a){let c=0xffffffff;for(const b of a)c=table[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function chunk(type,payload){const a=new Uint8Array(12+payload.length),v=new DataView(a.buffer);v.setUint32(0,payload.length);for(let i=0;i<4;i++)a[4+i]=type.charCodeAt(i);a.set(payload,8);v.setUint32(a.length-4,crc(a.subarray(4,a.length-4)));return a}
+function setDpi(a,dpi=300){if(a.length<33||!([137,80,78,71,13,10,26,10].every((v,i)=>a[i]===v)))throw Error('PNG required');const parts=[a.subarray(0,8)],v=new DataView(a.buffer,a.byteOffset,a.byteLength);let pos=8,found=false,ended=false;const p=new Uint8Array(9),pv=new DataView(p.buffer);pv.setUint32(0,Math.round(dpi/.0254));pv.setUint32(4,Math.round(dpi/.0254));p[8]=1;while(pos+12<=a.length){const n=v.getUint32(pos),end=pos+12+n;if(end>a.length)throw Error('PNG chunk');const t=String.fromCharCode(...a.subarray(pos+4,pos+8));if(t!=='pHYs')parts.push(a.subarray(pos,end));if(t==='IHDR'){parts.push(chunk('pHYs',p));found=true}pos=end;if(t==='IEND'){ended=true;break}}if(!found||!ended)throw Error('PNG structure');const out=new Uint8Array(parts.reduce((s,x)=>s+x.length,0));let o=0;for(const part of parts){out.set(part,o);o+=part.length}return out}
+async function withDpi(blob,dpi){return new Blob([setDpi(new Uint8Array(await blob.arrayBuffer()),dpi)],{type:'image/png'})}
+const api={setDpi,withDpi};if(typeof module!=='undefined')module.exports=api;if(root)root.ODPrint=api;
+})(typeof window==='undefined'?null:window);
