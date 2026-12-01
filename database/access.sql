@@ -31,7 +31,7 @@ begin
  select * into g from public.od_access_grants where code_hash=p_hash for update;
  if not found or g.revoked_at is not null or g.expires_at<=now() then return jsonb_build_object('error','pilot_code'); end if;
  if g.balance<p_credits then return jsonb_build_object('error','no_credits'); end if;
- select coalesce(sum(credits),0) into spent from public.od_generation_requests where created_at>=date_trunc('month',now() at time zone 'UTC') at time zone 'UTC' and state in ('reserved','completed');
+ select coalesce(sum(credits),0) into spent from public.od_generation_requests where created_at>=date_trunc('month',now() at time zone 'UTC') at time zone 'UTC';
  if spent+p_credits>p_monthly_limit then return jsonb_build_object('error','monthly_limit'); end if;
  update public.od_access_grants set balance=balance-p_credits where id=g.id;
  insert into public.od_generation_requests(grant_id,credits) values(g.id,p_credits) returning id into req_id;
