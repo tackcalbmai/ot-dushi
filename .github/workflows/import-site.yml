@@ -1,0 +1,32 @@
+name: Import site archive
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'import-v061'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Download and verify archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download import-v061 --repo "$GITHUB_REPOSITORY" --pattern ot-dushi-github-upload.zip --dir "$RUNNER_TEMP"
+          echo "4bea36ecbad6c03c8514ffac2907d31d19fd25d19f26133accda9c1d62a03a11  $RUNNER_TEMP/ot-dushi-github-upload.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/ot-dushi-github-upload.zip" -d .
+          test -f index.html
+          test -f vercel.json
+      - name: Commit imported site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import verified Ot Dushi v0.6.1"
+          git push origin main
