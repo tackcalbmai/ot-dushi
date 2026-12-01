@@ -1,4 +1,7 @@
 const {timingSafeEqual}=require('node:crypto');
+const memeIndex=require('../meme-archive.js');
+const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{L}\p{N}\s]/gu,' ');
+function relevantMemes(brief){const q=normalize(brief),tokens=q.split(/\s+/).filter(w=>w.length>=4),score=r=>{const title=normalize(r.title),tags=normalize(r.keywords);return (title.length>=5&&q.includes(title)?20:0)+tokens.reduce((n,w)=>n+(tags.split(/\s+/).includes(w)?2:0),0)};return memeIndex.map(r=>({r,s:score(r)})).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.r.title+' ('+x.r.year+'): '+x.r.usage).join('\n')}
 const styles={
 auto:'Infer the visual intent from the request itself. A formal event means elegant editorial stationery; an affectionate traditional greeting can use colorful ornate flowers; a joke means humor. Do not mix these visual languages.',
 classic:'Authentic traditional WhatsApp family greeting card: saturated flowers, warm highlights, ornamental gold lettering, sparkle accents, generous legible wishes, sentimental rather than ironic. Avoid clutter over text.',
@@ -17,7 +20,8 @@ if(!configured)return res.status(503).json({error:'not_configured'});
 if(!same(req.headers['x-od-pilot'],code))return res.status(401).json({error:'pilot_code'});
 let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch{return res.status(400).json({error:'invalid_json'})}
 if(!b||typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>2000||!Object.hasOwn(styles,b.style)||!Object.hasOwn(sizes,b.format))return res.status(400).json({error:'invalid_request'});
-const prompt='Create a finished, ready-to-share visual card, not a mockup, not an explanation. '+styles[b.style]+' Use the language explicitly requested or the language of the brief. If text is requested, render it legibly, spell it exactly and do not add fictional event information. Brief: '+b.prompt.trim();
+const memeContext=b.style==='meme'?relevantMemes(b.prompt):'';
+const prompt='Create a finished, ready-to-share visual card, not a mockup, not an explanation. '+styles[b.style]+' Use the language explicitly requested or the language of the brief. If text is requested, render it legibly, spell it exactly and do not add fictional event information. Brief: '+b.prompt.trim()+(memeContext?'\nRelevant historical meme context (semantic reference only; never mislabel new art as original):\n'+memeContext:'');
 const payload={model:process.env.OPENAI_IMAGE_MODEL||'gpt-image-1.5',prompt,size:sizes[b.format],quality:'medium',output_format:'webp',output_compression:85,n:1};
 let endpoint='generations',body,headers={Authorization:'Bearer '+key};
 if(b.reference){
