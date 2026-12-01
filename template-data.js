@@ -1,1 +1,1 @@
-window.TEMPLATES=VISUALS;window.ANIMATIONS=[{"id": "newyear-ru", "language": "ru", "title": "С наступающим!", "asset": "/templates/newyear-ru.gif"}, {"id": "newyear-lv", "language": "lv", "title": "Laimīgu Jauno gadu!", "asset": "/templates/newyear-lv.gif"}];
+window.TEMPLATES=VISUALS;window.ANIMATIONS=[];
