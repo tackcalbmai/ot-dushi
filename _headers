@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex, follow
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+/cards/*
+  Cache-Control: public, max-age=86400
+/templates/*
+  Cache-Control: public, max-age=86400
