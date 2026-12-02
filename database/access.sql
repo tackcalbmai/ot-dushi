@@ -46,6 +46,7 @@ create or replace function public.od_settle_generation(p_id uuid,p_success boole
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare r public.od_generation_requests%rowtype; remain integer;
 begin
+ perform pg_catalog.pg_advisory_xact_lock(81047623);
  select * into r from public.od_generation_requests where id=p_id for update;
  if not found then return jsonb_build_object('error','unknown_request'); end if;
  if r.state='reserved' then
