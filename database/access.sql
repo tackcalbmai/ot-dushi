@@ -11,12 +11,14 @@ create table if not exists public.od_access_grants (
 create table if not exists public.od_generation_requests (
  id uuid primary key default gen_random_uuid(),
  grant_id uuid not null references public.od_access_grants(id),
- credits integer not null check(credits between 1 and 5),
+ credits integer not null check(credits between 1 and 12),
  state text not null default 'reserved' check(state in ('reserved','completed','failed')),
  created_at timestamptz not null default now(),
  settled_at timestamptz,
  usage_json jsonb
 );
+alter table public.od_generation_requests drop constraint if exists od_generation_requests_credits_check;
+alter table public.od_generation_requests add constraint od_generation_requests_credits_check check(credits between 1 and 12);
 create index if not exists od_generation_created_idx on public.od_generation_requests(created_at);
 alter table public.od_access_grants enable row level security;
 alter table public.od_generation_requests enable row level security;
@@ -26,10 +28,13 @@ create or replace function public.od_reserve_generation(p_hash text,p_credits in
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare g public.od_access_grants%rowtype; spent bigint; req_id uuid;
 begin
- if p_credits not between 1 and 5 or p_monthly_limit not between 1 and 10000 then return jsonb_build_object('error','invalid_request'); end if;
+ if p_credits is null or p_monthly_limit is null or p_credits not between 1 and 12 or p_monthly_limit not between 1 and 10000 then return jsonb_build_object('error','invalid_request'); end if;
  perform pg_catalog.pg_advisory_xact_lock(81047623);
  select * into g from public.od_access_grants where code_hash=p_hash for update;
  if not found or g.revoked_at is not null or g.expires_at<=now() then return jsonb_build_object('error','pilot_code'); end if;
+ if exists(select 1 from public.od_generation_requests where grant_id=g.id and state='reserved' and created_at>now()-interval '10 minutes') then return jsonb_build_object('error','generation_busy'); end if;
+ -- A stale reservation may be billed upstream; keep it in the monthly budget and refund only the user's credits.
+ with stale as (update public.od_generation_requests set state='failed',settled_at=now() where grant_id=g.id and state='reserved' and created_at<=now()-interval '10 minutes' returning credits) update public.od_access_grants set balance=balance+coalesce((select sum(credits)::integer from stale),0) where id=g.id returning * into g;
  if g.balance<p_credits then return jsonb_build_object('error','no_credits'); end if;
  select coalesce(sum(credits),0) into spent from public.od_generation_requests where created_at>=date_trunc('month',now() at time zone 'UTC') at time zone 'UTC';
  if spent+p_credits>p_monthly_limit then return jsonb_build_object('error','monthly_limit'); end if;
