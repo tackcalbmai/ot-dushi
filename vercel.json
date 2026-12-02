@@ -25,6 +25,10 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.imgflip.com; connect-src 'self' https://api.imgflip.com https://i.imgflip.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     }
@@ -230,5 +234,13 @@
       "destination": "/?lang=lv&category=men",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/studio.js": {
+      "maxDuration": 240
+    },
+    "api/access.js": {
+      "maxDuration": 30
+    }
+  }
 }
