@@ -1,4 +1,6 @@
 const access=require('../lib/access');
+const {Readable}=require('node:stream');
+const {pipeline}=require('node:stream/promises');
 const memeIndex=require('../meme-archive.js');
 const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{L}\p{N}\s]/gu,' ');
 function relevantMemes(brief){const q=normalize(brief),tokens=q.split(/\s+/).filter(w=>w.length>=4),score=r=>{const title=normalize(r.title),tags=normalize(r.keywords);return (title.length>=5&&q.includes(title)?20:0)+tokens.reduce((n,w)=>n+(tags.split(/\s+/).includes(w)?2:0),0)};return memeIndex.map(r=>({r,s:score(r)})).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.r.title+' ('+x.r.year+'): '+x.r.usage).join('\n')}
@@ -45,6 +47,6 @@ if(!upstream.ok){const error=upstream.status===429?'provider_limit':upstream.sta
 const image=data.data?.[0]?.b64_json;if(!image)return fail('empty_image',data.usage);
 const buf=Buffer.from(image,'base64');if(buf.length>32000000)return fail('image_too_large',data.usage);const actual=gif?buf.toString('ascii',0,6)==='GIF89a'||buf.toString('ascii',0,6)==='GIF87a':buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));if(!actual)return fail('invalid_image',data.usage);
 let remaining=reservation.balance;try{const settled=await access.settle(reservation.id,true,data.usage);remaining=settled.balance}catch{};
-res.setHeader('Content-Type',gif?'image/gif':'image/png');res.setHeader('X-OD-Credits',String(remaining));res.setHeader('Content-Disposition','inline; filename="ot-dushi.'+(gif?'gif':'png')+'"');res.status(200);if(buf.length<=4400000)return res.send(buf);for(let offset=0;offset<buf.length;offset+=262144){if(!res.write(buf.subarray(offset,offset+262144)))await new Promise((resolve,reject)=>{res.once('drain',resolve);res.once('error',reject);res.once('close',resolve)})}return res.end();
+res.setHeader('Content-Type',gif?'image/gif':'image/png');res.setHeader('X-OD-Credits',String(remaining));res.setHeader('Content-Disposition','inline; filename="ot-dushi.'+(gif?'gif':'png')+'"');res.status(200);if(buf.length<=4400000)return res.send(buf);await pipeline(Readable.from((function*(){for(let offset=0;offset<buf.length;offset+=262144)yield buf.subarray(offset,offset+262144)})()),res);return;
 }catch{if(res.headersSent){res.end();return}return fail('provider_unavailable')}
 };
