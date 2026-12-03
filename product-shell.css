@@ -12,3 +12,6 @@ header{justify-content:flex-start}.header-tools{margin-left:auto}.od-back{flex-s
 
 /* Photographic cards: retain the actual image framing in galleries. */
 .card img,.template-tile img{object-fit:contain;background:#f0edef}.home-category-art img{object-position:center center}.home-category-art{height:150px}.home-category[data-target=design] .home-category-art img{object-position:center 42%}@media(max-width:700px){.home-category-art{height:112px}}
+
+/* Public UI: remove nonessential explanatory labels. */
+#creditPricing[hidden],#studioPanel [hidden],#editorExportHint:empty,#genStatus:empty,#readyStatus:empty,.home-section-head p[hidden]{display:none!important}.home-category[data-target=memes] .home-category-art img{object-fit:contain;background:#e8e4e6}.od-native-gif .actions{grid-template-columns:1fr 1fr}.od-native-gif .card-body{padding-top:10px}#archiveNote{font-size:12px}#designBadge{display:none}
