@@ -67,7 +67,7 @@ const preview=make('div','editor-preview'),canvasWrap=make('div','editor-canvas-
 const tabbar=make('div','editor-tabs');tabbar.setAttribute('role','tablist');const controls=make('div','editor-controls');controls.id='editorControls';const panels={},editorTabs={};
 for(const key of ['text','style','export']){const b=make('button');b.type='button';b.id='editor-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls','editor-panel-'+key);tabbar.append(b);editorTabs[key]=b;const p=make('section');p.id='editor-panel-'+key;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);panels[key]=p;controls.append(p);b.onclick=()=>setTab(key)}
 panels.text.append($('captionControls'),$('creativeTopLabel'),$('creativeTop'),$('creativeBottomLabel'),$('creativeBottom'),$('creativeDetailsWrap'));
-panels.style.append(designTools,$('creativeReset'));
+panels.style.append(designTools,$('creativeFontControls'),$('creativePositionControls'),$('creativeReset'));
 panels.export.append($('exportQualityLabel'),$('exportQuality'));if(exportNote&&exportNote.classList.contains('note'))panels.export.append(exportNote);
 const gifEffect=$('creativeGifEffect'),gifButton=$('creativeGif');if(gifEffect&&gifButton){const label=make('label','editor-export-label');label.id='editorGifLabel';label.htmlFor=gifEffect.id;panels.export.append(label,gifEffect,gifButton)}
 const foot=make('div','editor-footer'),hint=make('span');hint.id='editorExportHint';foot.append(statusLine,save,share,hint);
