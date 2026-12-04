@@ -1,0 +1,182 @@
+{
+  "batch": "2026-12-04-control",
+  "items": [
+    {
+      "action": "add",
+      "card": {
+        "ru": "Под парусом",
+        "lv": "Zem burām",
+        "section": "greeting",
+        "category": "weekend",
+        "categories": [
+          "weekend",
+          "day",
+          "men"
+        ],
+        "style": "modern",
+        "edition": "nature",
+        "collection": "",
+        "format": "portrait",
+        "color": "#203e61",
+        "captionBox": [
+          0.54,
+          0.29,
+          0.74,
+          0.36
+        ],
+        "keywords": "Под парусом Zem burām Хорошего отдыха! Jauku atpūtu! weekend day men",
+        "variants": [
+          {
+            "ru": {
+              "top": "Хорошего отдыха!",
+              "bottom": "Пусть впереди будет море радости."
+            },
+            "lv": {
+              "top": "Jauku atpūtu!",
+              "bottom": "Lai priekšā ir daudz prieka."
+            }
+          }
+        ],
+        "id": "photo-sailing-holiday",
+        "asset": "/templates/photos/2026-12-04-control/sailing-holiday.webp",
+        "thumb": "/templates/photos/2026-12-04-control/sailing-holiday.webp",
+        "nativeSize": [
+          1024,
+          1536
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "b4216cfa7aa9980912e09c6375778500a6111fbf",
+      "bytes": 225206,
+      "dhash": "8189c10300400000"
+    },
+    {
+      "action": "replace",
+      "card": {
+        "ru": "Горное озеро зимой",
+        "lv": "Kalnu ezers ziemā",
+        "section": "greeting",
+        "category": "day",
+        "categories": [
+          "day",
+          "morning",
+          "weekend",
+          "men",
+          "christmas"
+        ],
+        "style": "modern",
+        "edition": "nature",
+        "collection": "",
+        "format": "portrait",
+        "color": "#24374f",
+        "captionBox": [
+          0.65,
+          0.21,
+          0.53,
+          0.27
+        ],
+        "keywords": "Горное озеро зимой Kalnu ezers ziemā Хорошего дня! Jauku dienu! day morning weekend men christmas",
+        "variants": [
+          {
+            "ru": {
+              "top": "Хорошего дня!",
+              "bottom": "Пусть впереди ждёт что-то прекрасное."
+            },
+            "lv": {
+              "top": "Jauku dienu!",
+              "bottom": "Lai priekšā gaida kas skaists."
+            }
+          }
+        ],
+        "id": "photo-alpine-lake",
+        "asset": "/templates/photos/2026-12-04-control/alpine-lake.webp",
+        "thumb": "/templates/photos/2026-12-04-control/alpine-lake.webp",
+        "nativeSize": [
+          1024,
+          1536
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "db8a3600501607cbeed616b0b39d99eb577abae1",
+      "bytes": 459892,
+      "dhash": "b191c2ecccfee0c0"
+    },
+    {
+      "action": "replace",
+      "card": {
+        "ru": "Золотые кольца и розы",
+        "lv": "Zelta gredzeni un rozes",
+        "section": "greeting",
+        "category": "wedding",
+        "categories": [
+          "wedding",
+          "love",
+          "family"
+        ],
+        "style": "classic",
+        "edition": "luxury",
+        "collection": "",
+        "format": "portrait",
+        "color": "#55402e",
+        "captionBox": [
+          0.66,
+          0.47,
+          0.44,
+          0.17
+        ],
+        "keywords": "Золотые кольца и розы Zelta gredzeni un rozes Счастья молодым! Daudz laimes jaunajam pārim! wedding love family",
+        "variants": [
+          {
+            "ru": {
+              "top": "Счастья молодым!",
+              "bottom": "Любви на долгие годы."
+            },
+            "lv": {
+              "top": "Daudz laimes jaunajam pārim!",
+              "bottom": "Mīlestību daudzu gadu garumā."
+            }
+          }
+        ],
+        "id": "photo-wedding-rings",
+        "asset": "/templates/photos/2026-12-04-control/wedding-rings.webp",
+        "thumb": "/templates/photos/2026-12-04-control/wedding-rings.webp",
+        "nativeSize": [
+          1024,
+          1536
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "76de87428a195d32b3e97f9333680ffa3c4538c6",
+      "bytes": 303156,
+      "dhash": "b9d998802494b4a4"
+    }
+  ],
+  "review": {
+    "generated": 6,
+    "exactSceneMatches": 1,
+    "accepted": 3,
+    "rejected": 3,
+    "reason": "Two unwanted collages and one crowded birthday scene; two accepted alternate subjects replace existing small images. Target 5/6 not met."
+  }
+}
