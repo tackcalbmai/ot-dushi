@@ -27,6 +27,9 @@ def prepare(manifest, source_dir, output):
             raise ValueError(f'Invalid or repeated id: {ident}')
         if row['action'] not in ('add','replace') or row['card']['section'] not in ('greeting','design'):
             raise ValueError(f'Invalid action or section: {ident}')
+        tags = row['card'].get('photoTags', [])
+        if not isinstance(tags, list) or not tags or len(set(tags)) != len(tags) or any(not isinstance(t,str) or not re.fullmatch(r'[a-z][a-z-]*',t) for t in tags):
+            raise ValueError(f'Missing or invalid visual tags: {ident}')
         with Image.open(source_dir / row['file']) as src:
             if getattr(src,'n_frames',1) != 1:
                 raise ValueError(f'Expected static photo: {ident}')

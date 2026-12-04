@@ -12,6 +12,7 @@ function applyPhotoBatch(source, prepared) {
     assert(['greeting','design'].includes(t.section),'No generated memes');
     assert(t.rights==='original-image' && t.composition==='photo' && t.digitalOnly===false && Math.min(...t.nativeSize)>=1000,'Not a full-size photo');
     assert(t.asset.startsWith('/templates/photos/'+prepared.batch+'/') && t.asset.endsWith('.webp') && t.asset===t.thumb && !paths.has(t.asset),'Invalid or duplicate asset');
+    assert(Array.isArray(t.photoTags) && t.photoTags.length && new Set(t.photoTags).size===t.photoTags.length && t.photoTags.every(k=>typeof k==='string'&&/^[a-z][a-z-]*$/.test(k)),'Missing visual photo tags');
     assert(t.ru && t.lv && t.variants?.length && t.variants.every(v=>v.ru?.top && v.lv?.top),'Missing localized copy');
     assert(t.categories.includes(t.category) && t.captionBox.length===4 && t.captionBox.every(n=>Number.isFinite(n)&&n>0&&n<=1),'Invalid metadata');
     assert(/^[a-f0-9]{40}$/.test(entry.sha),'Invalid image hash');
