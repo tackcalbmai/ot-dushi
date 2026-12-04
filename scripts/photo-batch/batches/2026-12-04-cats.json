@@ -1,0 +1,380 @@
+{
+  "batch": "2026-12-04-cats",
+  "items": [
+    {
+      "action": "add",
+      "card": {
+        "ru": "Пушистый подарок",
+        "lv": "Pūkainā dāvana",
+        "section": "greeting",
+        "category": "birthday",
+        "categories": [
+          "birthday",
+          "name-day",
+          "women",
+          "family"
+        ],
+        "style": "classic",
+        "edition": "luxury",
+        "collection": "whatsapp",
+        "format": "portrait",
+        "color": "#713b45",
+        "captionBox": [
+          0.64,
+          0.225,
+          0.62,
+          0.34
+        ],
+        "captionTreatment": "integrated",
+        "captionType": "elegant",
+        "keywords": "Пушистый подарок Pūkainā dāvana С днём рождения! Daudz laimes dzimšanas dienā! birthday name-day women family",
+        "variants": [
+          {
+            "ru": {
+              "top": "С днём рождения!",
+              "bottom": "Пусть каждый день будет полон радости."
+            },
+            "lv": {
+              "top": "Daudz laimes dzimšanas dienā!",
+              "bottom": "Lai katra diena ir prieka pilna."
+            }
+          }
+        ],
+        "photoTags": [
+          "cat",
+          "animals",
+          "gift",
+          "ribbon",
+          "flowers",
+          "roses",
+          "lights"
+        ],
+        "id": "photo-kitten-gift",
+        "asset": "/templates/photos/2026-12-04-cats/kitten-gift.webp",
+        "thumb": "/templates/photos/2026-12-04-cats/kitten-gift.webp",
+        "nativeSize": [
+          1086,
+          1448
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "73a0a13789492d88b5c698dc65dba8f10d6bc48f",
+      "bytes": 249552,
+      "dhash": "78394646caf0fcf8"
+    },
+    {
+      "action": "add",
+      "card": {
+        "ru": "Мурчащее тепло",
+        "lv": "Murrājošs siltums",
+        "section": "greeting",
+        "category": "recovery",
+        "categories": [
+          "recovery",
+          "thanks",
+          "family",
+          "day",
+          "weekend"
+        ],
+        "style": "classic",
+        "edition": "nature",
+        "collection": "whatsapp",
+        "format": "square",
+        "color": "#5b382b",
+        "captionBox": [
+          0.735,
+          0.325,
+          0.45,
+          0.43
+        ],
+        "captionTreatment": "integrated",
+        "captionType": "cozy",
+        "keywords": "Мурчащее тепло Murrājošs siltums Поправляйся скорее! Veseļojies drīz! recovery thanks family day weekend",
+        "variants": [
+          {
+            "ru": {
+              "top": "Поправляйся скорее!",
+              "bottom": "Пусть тепло и забота придадут тебе сил."
+            },
+            "lv": {
+              "top": "Veseļojies drīz!",
+              "bottom": "Lai siltums un rūpes dod tev spēku."
+            }
+          }
+        ],
+        "photoTags": [
+          "cat",
+          "animals",
+          "winter",
+          "cocoa",
+          "mug",
+          "cookie",
+          "blanket",
+          "lantern",
+          "candle",
+          "lights"
+        ],
+        "categoryVariants": {
+          "recovery": [
+            {
+              "ru": {
+                "top": "Поправляйся скорее!",
+                "bottom": "Пусть тепло и забота придадут тебе сил."
+              },
+              "lv": {
+                "top": "Veseļojies drīz!",
+                "bottom": "Lai siltums un rūpes dod tev spēku."
+              }
+            }
+          ]
+        },
+        "id": "photo-cat-cozy-cocoa",
+        "asset": "/templates/photos/2026-12-04-cats/cat-cozy-cocoa.webp",
+        "thumb": "/templates/photos/2026-12-04-cats/cat-cozy-cocoa.webp",
+        "nativeSize": [
+          1254,
+          1254
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "43572ed9848358730fbad6b5db8fc42443661b2b",
+      "bytes": 247432,
+      "dhash": "dada93e9e1f2e0c2"
+    },
+    {
+      "action": "add",
+      "card": {
+        "ru": "Кот и утренний кофе",
+        "lv": "Kaķis un rīta kafija",
+        "section": "greeting",
+        "category": "morning",
+        "categories": [
+          "morning",
+          "day",
+          "weekend"
+        ],
+        "style": "modern",
+        "edition": "nature",
+        "collection": "",
+        "format": "square",
+        "color": "#4d2c20",
+        "captionBox": [
+          0.735,
+          0.34,
+          0.45,
+          0.46
+        ],
+        "captionTreatment": "integrated",
+        "captionType": "cozy",
+        "keywords": "Кот и утренний кофе Kaķis un rīta kafija Доброе утро! Labrīt! morning day weekend",
+        "variants": [
+          {
+            "ru": {
+              "top": "Доброе утро!",
+              "bottom": "Пусть день начнётся с тепла и улыбки."
+            },
+            "lv": {
+              "top": "Labrīt!",
+              "bottom": "Lai diena sākas ar siltumu un smaidu."
+            }
+          }
+        ],
+        "photoTags": [
+          "cat",
+          "animals",
+          "coffee",
+          "mug",
+          "cookie",
+          "blanket",
+          "candle",
+          "flowers",
+          "winter"
+        ],
+        "id": "photo-cat-morning-latte",
+        "asset": "/templates/photos/2026-12-04-cats/cat-morning-latte.webp",
+        "thumb": "/templates/photos/2026-12-04-cats/cat-morning-latte.webp",
+        "nativeSize": [
+          1199,
+          1312
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "656b7376b15d5f3ff5719599a3ec2c1e155e63f0",
+      "bytes": 215154,
+      "dhash": "189018d8e9e3f0f8"
+    },
+    {
+      "action": "add",
+      "card": {
+        "ru": "Рождественский котёнок",
+        "lv": "Ziemassvētku kaķēns",
+        "section": "greeting",
+        "category": "christmas",
+        "categories": [
+          "christmas",
+          "advent",
+          "new-year",
+          "family"
+        ],
+        "style": "classic",
+        "edition": "playful",
+        "collection": "whatsapp",
+        "format": "landscape",
+        "color": "#5b3140",
+        "captionBox": [
+          0.735,
+          0.32,
+          0.45,
+          0.4
+        ],
+        "captionTreatment": "integrated",
+        "captionType": "festive",
+        "keywords": "Рождественский котёнок Ziemassvētku kaķēns С Рождеством! Priecīgus Ziemassvētkus! christmas advent new-year family",
+        "variants": [
+          {
+            "ru": {
+              "top": "С Рождеством!",
+              "bottom": "Тепла, уюта и маленьких чудес."
+            },
+            "lv": {
+              "top": "Priecīgus Ziemassvētkus!",
+              "bottom": "Siltumu, mājīgumu un mazus brīnumus."
+            }
+          }
+        ],
+        "photoTags": [
+          "cat",
+          "animals",
+          "winter",
+          "snow",
+          "christmas-decor",
+          "newyear-decor",
+          "cocoa",
+          "mug",
+          "blanket",
+          "lantern",
+          "candle",
+          "berries",
+          "trees",
+          "sunset"
+        ],
+        "id": "photo-kitten-christmas",
+        "asset": "/templates/photos/2026-12-04-cats/kitten-christmas.webp",
+        "thumb": "/templates/photos/2026-12-04-cats/kitten-christmas.webp",
+        "nativeSize": [
+          1536,
+          1024
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "f8fc08711c3681dccdf86d0e7f1c7b855a524906",
+      "bytes": 288370,
+      "dhash": "0c8cc893c1c18281"
+    },
+    {
+      "action": "add",
+      "card": {
+        "ru": "Маленькое сердечко",
+        "lv": "Mazā sirsniņa",
+        "section": "greeting",
+        "category": "love",
+        "categories": [
+          "love",
+          "thanks",
+          "women",
+          "family",
+          "name-day"
+        ],
+        "style": "modern",
+        "edition": "luxury",
+        "collection": "",
+        "format": "square",
+        "color": "#713f42",
+        "captionBox": [
+          0.74,
+          0.44,
+          0.44,
+          0.48
+        ],
+        "captionTreatment": "integrated",
+        "captionType": "elegant",
+        "keywords": "Маленькое сердечко Mazā sirsniņa С любовью! Ar mīlestību! love thanks women family name-day",
+        "variants": [
+          {
+            "ru": {
+              "top": "С любовью!",
+              "bottom": "Ты делаешь этот мир теплее."
+            },
+            "lv": {
+              "top": "Ar mīlestību!",
+              "bottom": "Tu dari šo pasauli siltāku."
+            }
+          }
+        ],
+        "photoTags": [
+          "cat",
+          "animals",
+          "flowers",
+          "roses",
+          "gift",
+          "ribbon",
+          "heart",
+          "lights",
+          "romance"
+        ],
+        "id": "photo-kitten-rose-heart",
+        "asset": "/templates/photos/2026-12-04-cats/kitten-rose-heart.webp",
+        "thumb": "/templates/photos/2026-12-04-cats/kitten-rose-heart.webp",
+        "nativeSize": [
+          1199,
+          1312
+        ],
+        "digitalOnly": false,
+        "newPhoto": true,
+        "kind": "design",
+        "layout": "design",
+        "rights": "original-image",
+        "price": 0,
+        "composition": "photo",
+        "source": "Original full-frame photograph generated in ChatGPT"
+      },
+      "sha": "7354ef920531f8286034e674b8e21de78c8b8e23",
+      "bytes": 280782,
+      "dhash": "c491f9f9e0c08091"
+    }
+  ],
+  "review": {
+    "generated": 6,
+    "approved": 5,
+    "rejected": 1,
+    "reason": "One overlapping cozy cat composition rejected. Actual accepted subjects: birthday gift, cozy cocoa, coffee, Christmas, romantic roses. Outdoor/night concepts not delivered."
+  }
+}
