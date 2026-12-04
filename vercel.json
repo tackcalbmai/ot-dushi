@@ -241,6 +241,9 @@
     },
     "api/access.js": {
       "maxDuration": 30
+    },
+    "api/name-days.js": {
+      "maxDuration": 20
     }
   }
 }

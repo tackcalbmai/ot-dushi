@@ -30,6 +30,8 @@ const patterns=[
  ['absurd','Абсурд','Absurds','2020s–present','абсурд сюрреализм нелепо brainrot absurds mulkigi']
 ].map(([id,ru,lv,era,keywords])=>({id,ru,lv,era,keywords,rights:'original format description; no copied media'}));
 function memeSearch(query,limit=5){const tokens=normalize(query).split(' ').filter(x=>x.length>1);if(!tokens.length)return [];return patterns.map(p=>({p,score:tokens.reduce((sum,t)=>sum+(normalize(p.keywords+' '+p.ru+' '+p.lv).split(' ').some(k=>k===t||k.length>=4&&t.length>=4&&(k.startsWith(t)||t.startsWith(k)))?1:0),0)})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,limit).map(x=>x.p)}
+function validCalendar(c){const days=c?.days;if(!days||Object.keys(days).length!==366)return false;return Array.from({length:366},(_,i)=>new Date(Date.UTC(2024,0,i+1)).toISOString().slice(5,10)).every(k=>Array.isArray(days[k])&&days[k].every(n=>typeof n==='string'&&n.trim())&&(k==='02-29'||days[k].length>0))}
 function namesFor(calendar,date=new Date()){return calendar?.days?.[dateKey(date).slice(5)]??[]}
-const api={normalize,dateKey,daily,patterns,memeSearch,namesFor};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Discovery=api;
+function extendedNamesFor(calendar,date=new Date()){const k=dateKey(date).slice(5),v=calendar?.extended?.[k];return Array.isArray(v)?v.filter(n=>typeof n==='string'&&n.trim()&&!namesFor(calendar,date).includes(n)):[]}
+const api={normalize,dateKey,daily,patterns,memeSearch,namesFor,extendedNamesFor,validCalendar};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Discovery=api;
 })(typeof window!=='undefined'?window:globalThis);
