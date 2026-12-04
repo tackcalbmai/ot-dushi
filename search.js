@@ -4,7 +4,7 @@
 const normalize=s=>String(s??'').toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const words=s=>normalize(s).split(' ').filter(Boolean);
 const lex={
- recovery:['выздоравл*','выздоров*','поправля*','поправит*','поправк*','не болей*','не боле*','восстановления здоровья','atvesel*','izvesel*','veselo*','get well','speedy recovery','recovery'],
+ recovery:['выздоравл*','выздоров*','поправля*','поправит*','поправк*','не болей*','не боле*','восстановления здоровья','atvesel*','izvesel*','veselo*','neslimo','get well','speedy recovery','recovery'],
  birthday:['день рождения','днем рождения','дня рождения','др','birthday','happy birthday','dzimsanas dien*'],
  morning:['доброе утро','с добрым утром','утр*','labrīt','labrit','rita','rīts','good morning','morning'],
  night:['спокойной ночи','доброй ночи','сладких снов','добрых снов','ночь','ar labunakti','labunakti','saldus sapnus','good night'],
@@ -27,7 +27,7 @@ const lex={
  kids:['детск*','ребен*','ребён*','bernu','berniem','kids'],
  party:['вечерин*','ballit*','party']
 };
-const stop=new Set(words('с со на в во к ко у о об по для от за из и или а не мне вам тебе своему свою мою моей пожалуйста хочу найди найти показать покажи отправить сделай ищу нужна нужно нужен открытка открытки открыток открытку пожелание пожелания пожеланий поздравление поздравления поздравить поздравь красивая красивые красивую красивое красивый нежная нежные теплые добрые скорейшего скорейшее скорейшего скорей быстрей быстрее скорее скорого желаю пожелать желаем пусть очень картинка картинки gif гиф гифка гифки kartite kartites kartiti apsveikums apsveikumu velejums velejumu atrast mekleju ludzu skaista skaistu skaistas man tev jums ar uz par no un lai velu atru drizu please card cards greeting greetings wish wishes find show me a the to for with and'));
+const stop=new Set(words('с со на в во к ко у о об по для от за из и или а не мне вам тебе своему свою мою моей пожалуйста хочу найди найти показать покажи отправить сделай ищу нужна нужно нужен открытка открытки открыток открытку пожелание пожелания пожеланий поздравление поздравления поздравить поздравь красивая красивые красивую красивое красивый нежная нежные теплые добрые скорейшего скорейшее скорейшего скорей быстрей быстрее скорее скорого поскорее скорого быстрого желаю пожелать желаем пусть очень картинка картинки gif гиф гифка гифки kartite kartites kartiti apsveikums apsveikumu velejums velejumu atrast mekleju ludzu atru atra atros drizu drizas drizu skaista skaistu skaistas man tev jums ar uz par no un lai velu atru drizu please card cards greeting greetings wish wishes find show me a the to for with and'));
 const vocab={
  'пион':['пион*','peonij*','peony','peonies'],'розы':['роз*','roz*','rose','roses'],'тюльпаны':['тюльпан*','tulp*','tulip*'],'ромашки':['ромаш*','margriet*','daisy','daisies'],'цветы':['цвет*','zied*','flower*','bouquet','букет*','puk*'],'кофе':['кофе','kafij*','coffee'],'море':['мор*','jur*','sea','ocean'],'снег':['снег*','снеж*','snieg*','snow'],'кот':['кот*','кош*','kak*','cat','kitten'],'собака':['собак*','щен*','ретривер*','retriever*','sun*','dog','puppy'],'торт':['торт*','tort*','cake'],'шары':['шар*','balon*','balloon*'],'золото':['золот*','zelt*','gold*']
 };
@@ -60,7 +60,7 @@ function score(c,q,labels={}){
  for(const intent of q.intents){if(!cats.includes(intent))return -1}
  let total=q.intents.reduce((n,k)=>n+(c.category===k?16:10),0);
  for(const term of q.terms){const n=tokenScore(term,tokens,cats);if(!n)return -1;total+=n}
- const title=normalize([c.ru,c.lv,c.title].join(' '));if(q.raw&&title.includes(q.raw))total+=20;
+ const title=normalize([c.ru,c.lv,c.title].join(' '));if(q.raw&&title.includes(q.raw))total+=20;const preferred=q.intents.flatMap(k=>c.categoryVariants?.[k]||[]);const tops=preferred.map(v=>normalize((v.ru?.top||'')+' '+(v.lv?.top||'')));if(q.raw&&tops.some(top=>top.includes(q.raw)))total+=24;
  return total;
 }
 function search(cards,query,labels={},project){
