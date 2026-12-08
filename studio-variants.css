@@ -1,0 +1,22 @@
+/* Real catalog photography, gentle motion, no fake percentage. */
+#studioPanel #genCount{width:100%;margin-top:5px}
+#studioPanel .od-ai-wait[hidden],#studioPanel .od-variant-gallery[hidden]{display:none}
+.od-ai-wait{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;min-height:240px;background:#282c2a;margin:16px 0;color:#fff;box-shadow:0 12px 30px #233c2f20}
+.od-ai-photo-motion,.od-ai-photo-motion>div{position:absolute;inset:0}
+.od-ai-photo-motion>div{background-position:center;background-size:cover;opacity:0;animation:od-photo-dissolve 15s infinite;transform:scale(1.05);will-change:opacity,transform}
+.od-ai-photo-motion>div:nth-child(1){background-image:url('/templates/ai/coffee-sunrise.webp');animation-delay:-1s}
+.od-ai-photo-motion>div:nth-child(2){background-image:url('/templates/ai/bouquet-sunlit.webp');animation-delay:4s}
+.od-ai-photo-motion>div:nth-child(3){background-image:url('/templates/ai/roses-candle.webp');animation-delay:9s}
+.od-ai-wait:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#141c2420,#111c20dd);z-index:1;pointer-events:none}
+.od-ai-wait-copy{position:relative;z-index:2;min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+.od-ai-wait-copy strong{font-size:clamp(22px,6vw,32px);font-weight:550;letter-spacing:-.04em}
+.od-ai-wait-copy p{font-size:14px;line-height:1.45;color:#fff;opacity:.92;margin:6px 0 16px}
+.od-ai-light{height:3px;border-radius:8px;overflow:hidden;background:#ffffff30;position:relative}
+.od-ai-light:after{content:"";position:absolute;height:100%;width:35%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:od-ai-sweep 2.4s ease-in-out infinite}
+@keyframes od-photo-dissolve{0%{opacity:0;transform:scale(1.02)}8%,31%{opacity:1}40%,100%{opacity:0;transform:scale(1.11)}}
+@keyframes od-ai-sweep{0%{left:-36%}100%{left:100%}}
+.od-variant-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.od-variant-gallery button{min-width:0;padding:3px;aspect-ratio:1;border:2px solid transparent;border-radius:12px;background:transparent;overflow:hidden}
+.od-variant-gallery button[aria-pressed="true"]{border-color:var(--accent,#567b61);box-shadow:0 0 0 1px #567b61}
+.od-variant-gallery img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
+@media(prefers-reduced-motion:reduce){.od-ai-photo-motion>div,.od-ai-light:after{animation:none}.od-ai-photo-motion>div:first-child{opacity:1}.od-ai-light:after{left:32%}}
