@@ -33,7 +33,9 @@ if(r.error)return err(res,r.error,r.error==='pilot_code'?401:r.error==='no_credi
 if(r.state==='completed'||r.state==='reserved'){try{return await respond(res,code,b.requestId,b.count===undefined)}catch{return err(res,'database_error')}}
 if(r.state==='failed')return err(res,r.errorCode||'previous_failed',422,{state:'failed',balance:r.balance,refunded:true});
 if(r.state!=='new')return err(res,'database_error');
-async function finish(error,usage,block,status=502){try{const d=await access.finishBatch(r.id,usage,error,block);if(d.state==='completed')return await respond(res,code,b.requestId,b.count===undefined);if(d.state==='failed')return err(res,error||'empty_image',status,{state:'failed',balance:d.balance,refunded:true,refundedUnits:d.refundedUnits})}catch{}return err(res,'reservation_pending',503,{state:'reserved'})}
+const background=b.background===true&&process.env.VERCEL==='1';
+async function runGeneration(){
+async function finish(error,usage,block,status=502){try{const d=await access.finishBatch(r.id,usage,error,block);if(background)return d;if(d.state==='completed')return await respond(res,code,b.requestId,b.count===undefined);if(d.state==='failed')return err(res,error||'empty_image',status,{state:'failed',balance:d.balance,refunded:true,refundedUnits:d.refundedUnits})}catch{}if(background)return;return err(res,'reservation_pending',503,{state:'reserved'})}
 let approved;
 try{approved=await guard.classify(key,b.prompt.trim())}catch(e){const error=reasons.includes(e.message)?e.message:'guard_unavailable';return finish(error,null,blockSeconds(error))}
 if(approved.decision!=='allow')return finish(approved.decision==='clarify'?'card_clarify':'card_only',null,0,422);
@@ -52,4 +54,8 @@ const done=await Promise.all(Array.from({length:count},(_,i)=>make(i+1)));
 const errors=done.filter(x=>x.error).map(x=>x.error).sort((a,b)=>blockSeconds(b)-blockSeconds(a));
 const error=errors[0]||null;
 return finish(error,{variants:done.map(x=>x.usage||null)},blockSeconds(error));
+}
+// The reservation is already durable. The function can finish after the browser receives 202.
+if(background){require('@vercel/functions').waitUntil(runGeneration().catch(async()=>{try{await access.finishBatch(r.id,null,'interrupted',0)}catch{}}));return res.status(202).json({state:'reserved',requestId:b.requestId,balance:r.balance,requested:count});}
+return runGeneration();
 };
