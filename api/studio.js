@@ -22,6 +22,7 @@ let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch{return err(res,'
 const code=req.headers['x-od-pilot'];if(!access.configured())return err(res,'not_configured');
 if(b?.action==='result'||b?.action==='variant'){try{if(b.action==='variant'){const d=await access.batchImage(code,b.requestId,b.variant);if(d.error)return err(res,d.error,errorStatus(d.error));return send(res,d.image,d.balance,b.requestId)}return await respond(res,code,b.requestId,!b.manifest)}catch{return err(res,'database_error')}}
 if(!access.ready())return err(res,'not_configured');
+if(process.env.OD_DATABASE_URL&&b?.creditScale!==10)return err(res,'client_update_required',409);
 const count=b?.count??1;if(!b||pricing.price(count)===null||typeof b.prompt!=='string'||!b.prompt.trim()||b.prompt.length>2000||!Object.hasOwn(styles,b.style)||!Object.hasOwn(sizes,b.format)||!access.uuid(b.requestId))return err(res,'invalid_request',400);
 if((b.quality||'medium')!=='medium'||b.reference)return err(res,'mode_not_enabled',403);
 // Keep the previous single-image request fingerprint compatible.
