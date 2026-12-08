@@ -1,0 +1,1 @@
+class ODVoiceCapture extends AudioWorkletProcessor{process(inputs){const c=inputs[0]?.[0];if(c&&c.length)this.port.postMessage(c);return true}}registerProcessor('od-voice-capture',ODVoiceCapture);
