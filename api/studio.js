@@ -20,6 +20,7 @@ if(req.method==='GET'){const a=await access.availability();return res.status(200
 if(req.method!=='POST')return err(res,'method',405);
 let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch{return err(res,'invalid_json',400)}
 const code=req.headers['x-od-pilot'];if(!access.configured())return err(res,'not_configured');
+if(b?.action==='history'||b?.action==='favorite'){try{const d=b.action==='history'?await access.history(code,b.offset??0,b.favorites??false):await access.favorite(code,b.requestId,b.favorite);return d.error?err(res,d.error,errorStatus(d.error)):res.status(200).json(d)}catch{return err(res,'database_error')}}
 if(b?.action==='result'||b?.action==='variant'){try{if(b.action==='variant'){const d=await access.batchImage(code,b.requestId,b.variant);if(d.error)return err(res,d.error,errorStatus(d.error));return send(res,d.image,d.balance,b.requestId)}return await respond(res,code,b.requestId,!b.manifest)}catch{return err(res,'database_error')}}
 if(!access.ready())return err(res,'not_configured');
 if(process.env.OD_DATABASE_URL&&b?.creditScale!==10)return err(res,'client_update_required',409);
