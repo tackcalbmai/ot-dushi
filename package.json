@@ -13,6 +13,6 @@
     "@electric-sql/pglite": "0.3.14"
   },
   "scripts": {
-    "test": "node tests/pilot-guard.cjs && node tests/commerce.cjs"
+    "test": "node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs"
   }
 }

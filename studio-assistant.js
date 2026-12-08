@@ -56,7 +56,7 @@ const occasion=$('studioOccasion'),brief=$('brief'),voice=$('voiceButton'),note=
 const find=()=>data.find(d=>d[0]===occasion.value)||data[0];
 let initial=window.odCheckoutOccasion||new URLSearchParams(location.search).get('category')||'auto';
 if(!data.some(d=>d[0]===initial))initial='auto';
-let lastLang='',selected=initial,mode='idle',rec=null,stream=null,context=null,node=null,source=null,muted=null,frames=[],frameCount=0,limit=0,rate=0,timer=null,tick=null,begin=0,token=0,recognizer=null,baseText='',partial='',message='',manualLanguage=false;
+let lastLang='',selected=initial,mode='idle',stream=null,context=null,node=null,source=null,muted=null,frames=[],frameCount=0,limit=0,rate=0,timer=null,tick=null,begin=0,token=0,recognizer=null,baseText='',partial='',message='',manualLanguage=false;
 const isActive=()=>mode!=='idle';
 function changeNote(s){message=s;note.textContent=s}
 function showHints(){const d=find();$('studioHintList').replaceChildren();for(const line of d[lang==='lv'?5:4].split('|')){const li=document.createElement('li');li.textContent=line;$('studioHintList').append(li)}const ex=d[lang==='lv'?7:6];$('studioExample').hidden=!ex;$('studioExample').textContent=ex||'';$('studioUseExample').hidden=!ex;$('studioUseExample').disabled=!!brief.value.trim()||busy||isActive();$('studioHintsTitle').textContent=t('Что лучше указать?','Ko labāk norādīt?');$('studioUseExample').textContent=t('Вставить пример','Ievietot piemēru');}
@@ -65,7 +65,7 @@ $('studioOccasionLabel').textContent=t('Что создаём? (необязат
 $('voiceLabel').textContent=mode==='recording'||mode==='native'?t('Готово · '+Math.max(0,Math.ceil((45000-(Date.now()-begin))/1000))+' с','Pabeigt · '+Math.max(0,Math.ceil((45000-(Date.now()-begin))/1000))+' s'):mode==='processing'?t('Распознаём…','Atpazīstam…'):mode==='permission'?t('Микрофон…','Mikrofons…'):t('Надиктовать','Diktēt');
 voice.dataset.recording=String(mode==='recording'||mode==='native');voice.disabled=busy||mode==='processing'||mode==='permission';voice.setAttribute('aria-pressed',String(mode==='recording'||mode==='native'));cancel.hidden=!isActive();cancel.textContent=t('Отмена','Atcelt');
 if(isActive())$('studioButton').disabled=true;
-if(!message&&!isActive())note.textContent=t('Говорите до 45 секунд. Текст можно проверить и исправить перед созданием.','Runājiet līdz 45 sekundēm. Pirms izveides tekstu var pārbaudīt un labot.');
+const catBtn=$('categoryToStudio');catBtn.hidden=!(typeof category!=='undefined'&&category!=='all'&&data.some(d=>d[0]===category));catBtn.textContent=t('Создать свою открытку по этому поводу','Izveidot savu kartīti šim notikumam');if(!message&&!isActive())note.textContent=t('Говорите до 45 секунд. Текст можно проверить и исправить перед созданием.','Runājiet līdz 45 sekundēm. Pirms izveides tekstu var pārbaudīt un labot.');
 }
 occasion.addEventListener('change',()=>{selected=occasion.value;showHints();if(selected!=='auto')$('studioHints').open=true});
 brief.addEventListener('input',()=>{ $('studioUseExample').disabled=!!brief.value.trim()||busy||isActive() });
@@ -87,5 +87,7 @@ const id=++token;const sr=new SR();recognizer=sr;sr.lang=choice.value==='lv'?'lv
 voice.onclick=()=>{if(mode==='recording'){finishAudio();return}if(mode==='native'){try{recognizer?.stop()}catch{abortVoice()}return}if(isActive()||busy)return;if($('pilotCode').value.trim())startAudio();else startNative()};
 cancel.onclick=abortVoice;document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='recording'||mode==='permission'||mode==='native'))abortVoice()});window.addEventListener('pagehide',()=>{if(isActive())abortVoice()});
 window.ODStudioAssist={compose(text){const d=find();return (d[0]==='auto'?text:(t('Повод: ','Notikums: ')+t(d[2],d[3])+'. '+text));},setOccasion(id){if(data.some(d=>d[0]===id)){occasion.value=id;occasion.dispatchEvent(new Event('change'))}},count:data.length};
-const prev=studioLanguage;studioLanguage=function(){prev();update()};update();
+$('categoryToStudio').onclick=()=>{const id=category;pickView('studio');window.ODStudioAssist.setOccasion(id);brief.focus()};
+const inv=$('invitationOccasion');if(inv){const btn=document.createElement('button');btn.type='button';btn.className='od-topic-action';inv.parentElement.after(btn);const updateBtn=()=>btn.textContent=t('Создать своё приглашение с AI','Izveidot savu ielūgumu ar MI');updateBtn();btn.onclick=()=>{const map={wedding:'wedding-invite',birthday:'birthday-invite',work:'formal-invite',kids:'children-invite',party:'party-invite',jubilee:'invitation',all:'invitation'};const id=map[inv.value]||'invitation';pickView('studio');window.ODStudioAssist.setOccasion(id);brief.focus()};document.addEventListener('click',e=>{if(e.target.id==='ru'||e.target.id==='lv')updateBtn()})}
+const prev=studioLanguage;studioLanguage=function(){prev();update()};const oldFilters=filters;filters=function(){oldFilters();update()};update();
 })();
