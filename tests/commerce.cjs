@@ -32,7 +32,7 @@ if(u.host==='api.openai.com'&&u.pathname==='/v1/responses'){
 }
 if(u.host==='api.openai.com'&&u.pathname==='/v1/images/generations'){imageCalls++;assert.equal(b.n,1);assert.equal(b.quality,'medium');return reply({data:[{b64_json:png.toString('base64')}],usage:{total_tokens:10}})}
 if(u.host==='api.stripe.com'){
- if(opt.method==='POST'){checkoutCalls++;const p=opt.body;checkoutIdem=opt.headers['Idempotency-Key'];session={id:'cs_test_MockOne',livemode:false,mode:'payment',metadata:{od_order:p.get('metadata[od_order]'),od_mode:'test'},amount_total:Number(p.get('line_items[0][price_data][unit_amount]')),currency:'eur',payment_status:'unpaid',status:'open',url:'https://checkout.stripe.com/c/pay/mock',payment_intent:'pi_mock1'};return reply(session)}
+ if(opt.method==='POST'){checkoutCalls++;const p=opt.body;assert.equal(p.has('payment_method_types[0]'),false);assert.equal(p.get('integration_identifier'),'nosirds-wallets-kmzdqvra');checkoutIdem=opt.headers['Idempotency-Key'];session={id:'cs_test_MockOne',livemode:false,mode:'payment',metadata:{od_order:p.get('metadata[od_order]'),od_mode:'test'},amount_total:Number(p.get('line_items[0][price_data][unit_amount]')),currency:'eur',payment_status:'unpaid',status:'open',url:'https://checkout.stripe.com/c/pay/mock',payment_intent:'pi_mock1'};return reply(session)}
  return reply({...session,payment_status:paid?'paid':'unpaid',status:paid?'complete':'open'});
 }
 throw Error('unexpected network request '+u.host)
