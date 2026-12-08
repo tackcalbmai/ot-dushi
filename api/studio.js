@@ -15,7 +15,7 @@ module.exports=async function(req,res){
 res.setHeader('Cache-Control','no-store');
 const key=process.env.OPENAI_API_KEY;
 const configured=access.ready();
-if(req.method==='GET')return res.status(200).json({generation:configured,account:true,checkout:false,balance:0,access:access.configured(),experimental:false,pilotOnly:true,models:{standard:'gpt-image-2.6-flare',premium:'gpt-image-2.6-sunburst'}});
+if(req.method==='GET')return res.status(200).json({generation:configured,providerConfigured:Boolean(key),account:true,checkout:false,balance:0,access:access.configured(),experimental:false,pilotOnly:true,models:{standard:'gpt-image-2.6-flare',premium:'gpt-image-2.6-sunburst'}});
 if(req.method!=='POST')return res.status(405).json({error:'method'});
 if(!configured)return res.status(503).json({error:'not_configured'});
 let b=req.body;try{if(typeof b==='string')b=JSON.parse(b)}catch{return res.status(400).json({error:'invalid_json'})}
