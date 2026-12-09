@@ -28,6 +28,11 @@ function checkNameDay(){const date=D.dateKey();if(date!==displayedNameDay){displ
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNameDay()});window.addEventListener('focus',checkNameDay);setInterval(checkNameDay,60000);
 
 function renderMeme(){$('memeResults').replaceChildren();}
-function addFavorite(wrap,c){const b=el('button',favorites.has(c.id)?'♥':'♡');const update=()=>{b.textContent=favorites.has(c.id)?'♥':'♡';b.setAttribute('aria-label',favorites.has(c.id)?L().unfavorite:L().favorite);b.setAttribute('aria-pressed',String(favorites.has(c.id)))};update();b.onclick=()=>{if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}update();if(view==='favorites')render()};wrap.append(b)}
+function addFavorite(wrap,c){const b=el('button',favorites.has(c.id)?'♥':'♡');const update=()=>{b.textContent=favorites.has(c.id)?'♥':'♡';b.setAttribute('aria-label',favorites.has(c.id)?L().unfavorite:L().favorite);b.setAttribute('aria-pressed',String(favorites.has(c.id)))};update();b.onclick=()=>{if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}update();document.dispatchEvent(new Event('od:favorites-changed'));if(favorites.has(c.id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ b.animate(
+  [{scale:'0.92'},{scale:'1.11',offset:.65},{scale:'1'}],
+  {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}
+ );
+ }if(view==='favorites')render()};wrap.append(b)}
 for(const k of ['catalog','memes','design','studio','favorites'])$('tab-'+k).onclick=()=>pickView(k);$('memeFind').onclick=renderMeme;$('memeQuery').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renderMeme()}};refreshNameDays();renderDaily();if(category==='fun')pickView('memes');else if(['studio','design','memes','favorites'].includes(new URLSearchParams(location.search).get('view')))pickView(new URLSearchParams(location.search).get('view'));
 filters();render();
