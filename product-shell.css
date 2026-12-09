@@ -957,3 +957,22 @@ html.od-editor-open, body.od-editor-open { overflow: hidden; overscroll-behavior
   padding: 6px 10px;
   font-size: .875rem;
 }
+
+/* Compact mobile studio: keep the prompt and occasion within easy reach. */
+@media (max-width: 700px) {
+  #studioPanel .studio-heading { padding: 11px 12px; column-gap: 9px; row-gap: 3px; }
+  #studioPanel .studio-heading .section-mark { width: 34px; height: 34px; border-radius: 10px; }
+  #studioPanel #studioTitle { font-size: clamp(22px,6vw,29px); line-height: 1.12; }
+  #studioPanel #studioText { font-size: .82rem; line-height: 1.35; margin: 0; }
+  #studioPanel .studio-form { padding: 10px; }
+  #studioPanel #pilot { margin: 0 0 8px !important; padding: 7px 9px; font-size: .78rem; line-height: 1.4; }
+  #studioPanel .studio-prompt { padding: 5px; }
+  #studioPanel #brief { min-height: 84px; padding: 10px; }
+  #studioPanel .od-voice { margin: 5px 0; gap: 5px; }
+  #studioPanel #voiceNote { margin: 4px 0 3px; font-size: .75rem; line-height: 1.35; }
+  #studioPanel .studio-settings { gap: 6px; margin: 10px 0; }
+  #studioPanel .od-assist { margin: 2px 0; gap: 5px; }
+  #studioPanel .od-assist label { font-size: .875rem; }
+  #studioPanel .od-assist details { padding: 8px 10px; }
+  #studioPanel #studioButton { scroll-margin-bottom: 90px; min-height: 48px; }
+}
