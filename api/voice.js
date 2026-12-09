@@ -13,12 +13,12 @@ async function handler(req,res){
  if(req.method!=='POST')return res.status(405).json({error:'method'});
  if(!access.ready())return res.status(503).json({error:'voice_unavailable'});
  let body=req.body;try{if(typeof body==='string')body=JSON.parse(body)}catch{return res.status(400).json({error:'invalid_audio'})}
- if(!body||!['ru','lv'].includes(body.language))return res.status(400).json({error:'invalid_audio'});
+ if(!body||!['auto','ru','lv','en'].includes(body.language))return res.status(400).json({error:'invalid_audio'});
  const audio=parseAudio(body.audio);if(!audio)return res.status(400).json({error:'invalid_audio'});
  try{
   const a=await access.reserveVoice(req.headers['x-od-pilot'],audio.seconds);
   if(!a.allowed)return res.status(a.error==='pilot_code'?401:a.error==='voice_limit'?429:503).json({error:a.error||'voice_unavailable'});
-  const data=new FormData();data.append('file',new Blob([audio.buffer],{type:'audio/wav'}),'dictation.wav');data.append('model','gpt-4o-mini-transcribe');data.append('language',body.language);data.append('response_format','json');
+  const data=new FormData();data.append('file',new Blob([audio.buffer],{type:'audio/wav'}),'dictation.wav');data.append('model','gpt-4o-mini-transcribe');if(body.language!=='auto')data.append('language',body.language);data.append('response_format','json');
   const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY},body:data,signal:AbortSignal.timeout(25000)});
   const d=await r.json();if(!r.ok)return res.status(503).json({error:providerError(r.status,d)});
   const transcript=typeof d.text==='string'?d.text.trim().slice(0,2000):'';
