@@ -40,6 +40,8 @@ function sync(){
  full.textContent=ru?'Полный календарь и все святые на эту дату':'Pilns kalendārs un visi svētie šajā datumā';
  custom.textContent=ru?'Открытка для другого святого':'Kartīte citam svētajam';
  panel.hidden=category!=='church'||view==='favorites';
+ // Keep this category shareable and survive refresh without changing other routes.
+ if(view==='catalog'){const url=new URL(location.href);if(category==='church'&&url.searchParams.get('category')!=='church'){url.searchParams.set('category','church');history.replaceState({...history.state,category:'church'},'',url.pathname+url.search)}else if(category!=='church'&&url.searchParams.get('category')==='church'){url.searchParams.delete('category');history.replaceState({...history.state,category},'',url.pathname+url.search)}}
  if(!panel.hidden)drawEvents();
 }
 date.onchange=drawEvents;
