@@ -283,6 +283,13 @@ const data=
     "Apsveic draugus Jaunajā gadā. Novēli jaunas iespējas un laimīgus mirkļus. Zeltainas gaismas."
   ],
   [
+    "church", "holiday", "Церковные праздники и святые", "Baznīcas svētki un svētie",
+    "Какой святой или праздник?|Кому отправляем открытку?|Традиционная позолота, икона, цветы или более спокойный стиль?",
+    "Kurš svētais vai svētki?|Kam kartīte paredzēta?|Tradicionāls zeltījums, ikona, ziedi vai atturīgāks stils?",
+    "Бабушке с днём Николая Чудотворца. Православная праздничная открытка с золотой рамкой, снежинками и крупной надписью.",
+    "Vecmāmiņai svētā Nikolaja dienā. Tradicionāla pareizticīgo kartīte ar zelta rāmi, sniegpārslām un lielu uzrakstu."
+  ],
+  [
     "easter",
     "holiday",
     "Пасха",

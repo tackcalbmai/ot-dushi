@@ -4,6 +4,7 @@
 const normalize=s=>String(s??'').toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 const words=s=>normalize(s).split(' ').filter(Boolean);
 const lex={
+ church:['церковн*','православн*','религиозн*','христианск*','baznic*','pareiztic*','kristig*','orthodox'],
  recovery:['выздоравл*','выздоров*','поправля*','поправит*','поправк*','не болей*','не боле*','восстановления здоровья','atvesel*','izvesel*','veselo*','neslimo','get well','speedy recovery','recovery'],
  birthday:['день рождения','днем рождения','дня рождения','др','birthday','happy birthday','dzimsanas dien*'],
  morning:['доброе утро','с добрым утром','утр*','labrīt','labrit','rita','rīts','good morning','morning'],
@@ -42,7 +43,7 @@ const concepts=Object.values(vocab).map(v=>v.map(p=>pattern(p)[0]));
 const people=recipients.map(x=>({...x,forms:x.forms.map(p=>pattern(p)[0])}));
 function analyze(query){
  const all=words(query),used=new Set(),intents=[],topics=[];
- for(const {id,p} of patterns)for(let i=0;i<=all.length-p.length;i++){if(p.every((v,j)=>!used.has(i+j)&&hit(all[i+j],v))){if(!intents.includes(id))intents.push(id);p.forEach((v,j)=>used.add(i+j));}}
+ for(const {id,p} of patterns)for(let i=0;i<=all.length-p.length;i++){if(id==='christmas'&&/^(пресвят|богородиц|иоанн)/.test(all[i+p.length]||''))continue;if(p.every((v,j)=>!used.has(i+j)&&hit(all[i+j],v))){if(!intents.includes(id))intents.push(id);p.forEach((v,j)=>used.add(i+j));}}
  for(const {id,p} of photoPatterns)for(let i=0;i<=all.length-p.length;i++){if(p.every((v,j)=>!used.has(i+j)&&hit(all[i+j],v))){if(!topics.includes(id))topics.push(id);p.forEach((v,j)=>used.add(i+j));}}
  return {intents,topics,terms:all.filter((w,i)=>!used.has(i)&&!stop.has(w)),raw:normalize(query),hasQuery:all.length>0};
 }

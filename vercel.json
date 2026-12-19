@@ -233,6 +233,16 @@
       "source": "/lv/men",
       "destination": "/?lang=lv&category=men",
       "permanent": false
+    },
+    {
+      "source": "/ru/church",
+      "destination": "/?lang=ru&category=church",
+      "permanent": false
+    },
+    {
+      "source": "/lv/church",
+      "destination": "/?lang=lv&category=church",
+      "permanent": false
     }
   ],
   "functions": {
@@ -256,3 +266,4 @@
     }
   }
 }
+

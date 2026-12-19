@@ -164,7 +164,7 @@ for(const [target,src] of catDefs){
 }
 const bottom=make('div','home-bottom'),today=make('h2'),all=make('button');all.onclick=()=>pickView('cards');const surprise=make('button','home-surprise');surprise.type='button';
 surprise.innerHTML=icon('studio')+'<span></span>';
-const surpriseCards=VISUALS.filter(card=>card.section==='greeting'&&card.kind==='design');
+const surpriseCards=VISUALS.filter(card=>!card.religious&&card.section==='greeting'&&card.kind==='design');
 let lastSurprise=null;
 surprise.onclick=()=>{
  const choices=surpriseCards.filter(card=>card!==lastSurprise);

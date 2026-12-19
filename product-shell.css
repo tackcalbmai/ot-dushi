@@ -976,3 +976,24 @@ html.od-editor-open, body.od-editor-open { overflow: hidden; overscroll-behavior
   #studioPanel .od-assist details { padding: 8px 10px; }
   #studioPanel #studioButton { scroll-margin-bottom: 90px; min-height: 48px; }
 }
+
+/* Church collection: dedicated home entry and date-based browsing. */
+#churchHome{grid-column:1/-1;display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px}
+#churchHome .church-cover{display:block;width:104px;height:70px;object-fit:cover;border-radius:9px}
+#churchHome h2{margin:0 0 4px;font-size:17px}
+#churchHome p{margin:0;color:var(--muted,#756965);font-size:13px;line-height:1.35}
+#churchHome button{max-width:180px;font-size:13px;white-space:normal;line-height:1.25}
+#churchCalendar{margin:10px 0 14px;padding:14px;border:1px solid #e8d8c6;border-radius:16px;background:#fffaf4}
+#churchCalendar[hidden]{display:none}
+#churchCalendar h2{font-size:18px;margin:0 0 5px}
+#churchCalendar p{font-size:13px;margin:3px 0 9px;color:#6b5b54}
+#churchCalendar .church-date-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#churchCalendar input{min-height:42px;width:auto;max-width:100%;font-size:16px}
+#churchCalendar .church-events{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:10px 0}
+#churchCalendar .church-events button{display:flex;align-items:center;gap:8px;text-align:left;background:white;border:1px solid #e8d8c6;border-radius:10px;padding:8px;color:#482a25;line-height:1.25;min-height:50px}
+#churchCalendar .church-events img{width:53px;height:36px;border-radius:5px;object-fit:cover;flex-shrink:0}
+#churchCalendar .church-events small{display:block;color:#736259;font-size:11px;margin-bottom:3px}
+#churchCalendar .church-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#churchCalendar .church-links a{font-size:13px}
+@media(max-width:600px){#churchHome{grid-template-columns:75px minmax(0,1fr);gap:8px;padding:10px}#churchHome .church-cover{width:75px;height:52px}#churchHome h2{font-size:15px}#churchHome button{grid-column:1/-1;width:100%;max-width:none;min-height:38px}#churchCalendar .church-events{grid-template-columns:1fr 1fr}#churchCalendar .church-events button{flex-direction:column;align-items:flex-start;font-size:12px}#churchCalendar .church-events img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}}
+
