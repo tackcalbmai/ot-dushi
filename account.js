@@ -77,7 +77,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
   if (busy) return;
   $('pilotCode').value = '';
   $('pilotCode').dispatchEvent(new Event('input'));
-  $('genStatus').textContent = t().left;
+  setGenerationStatus(()=>t().left);
   $('pilotCode').focus();
  },'account-leave');
  right.append(accessTitle,accessNote,accessBody,studioLink,leave);
