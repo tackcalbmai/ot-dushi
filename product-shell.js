@@ -19,7 +19,7 @@ function icon(k){return '<svg xmlns="http://www.w3.org/2000/svg" width="24" heig
 const copy={
  ru:{
   account:'Мой кабинет',surprise:'Открытка-сюрприз',home:'Главная',cards:'Открытки',gif:'GIF',memes:'Мемы',design:'Дизайн',studio:'AI',favorites:'Избранное',
-  headline:['Отправьте','немного тепла.'],sub:'Выберите открытку, добавьте свои слова и отправьте тому, о ком подумали.',
+  headline:['Открытки','от души'],sub:'Добавьте свои слова и отправьте открытку близкому человеку.',
   picks:['День рождения','Спасибо','Для улыбки'],pickGroup:'Открытки на разные случаи',editCard:'Открыть в редакторе',
   create:'Создать с AI',browse:'Выбрать открытку',choose:'Что отправим?',today:'Сегодня',all:'Все открытки',
   category:[['Открытки','На любой повод'],['GIF','Живые поздравления'],['Мемы','Со своим текстом'],['Приглашения','Для важных событий']],
@@ -34,7 +34,7 @@ const copy={
  },
  lv:{
   account:'Mans profils',surprise:'Pārsteiguma kartīte',home:'Sākums',cards:'Kartītes',gif:'GIF',memes:'Mēmes',design:'Dizains',studio:'MI',favorites:'Izlase',
-  headline:['Nosūtiet','mazliet siltuma.'],sub:'Izvēlieties kartīti, pievienojiet savus vārdus un nosūtiet to cilvēkam, par kuru iedomājāties.',
+  headline:['Kartītes','no sirds'],sub:'Pievienojiet savus vārdus un nosūtiet kartīti kādam mīļam cilvēkam.',
   picks:['Dzimšanas diena','Paldies','Lai pasmaidītu'],pickGroup:'Kartītes dažādiem notikumiem',editCard:'Atvērt redaktorā',
   create:'Izveidot ar MI',browse:'Izvēlēties kartīti',choose:'Ko nosūtīsim?',today:'Šodien',all:'Visas kartītes',
   category:[['Kartītes','Jebkuram notikumam'],['GIF','Animēti apsveikumi'],['Mēmes','Ar savu tekstu'],['Ielūgumi','Svarīgiem notikumiem']],
@@ -61,7 +61,7 @@ $('brand').onclick=()=>pickView('home');
 const hero=document.querySelector('.hero'),dashboard=make('section','home-dashboard');dashboard.id='homeDashboard';
 const banner=make('div','home-banner'),bannerCopy=make('div','home-banner-copy');
 const headline=make('h1'),headlineAccent=make('em'),headlineText=document.createTextNode('');
-headline.append(headlineText,headlineAccent);
+headline.append(headlineText," ",headlineAccent);
 const sub=make('p'),heroActions=make('div','home-banner-actions');
 const browseCards=make('button','home-browse'),cta=make('button','home-create');
 browseCards.type=cta.type='button';
@@ -71,70 +71,10 @@ heroActions.append(browseCards,cta);
 const art=make('div','home-hero-art');
 const letter=make('button','featured-letter');
 letter.type='button';
-const envelope=make('span','envelope'), pocket=make('span','envelope-pocket'), flap=make('span','envelope-flap');
-const cover=make('span','envelope-card'),coverImage=make('img');
-coverImage.alt='';coverImage.decoding='async';cover.append(coverImage);
-const editLabel=make('span','envelope-label');editLabel.innerHTML=icon('text')+'<span></span>';
-letter.append(envelope,flap,cover,pocket,editLabel);
-const picks=make('div','featured-picks');picks.setAttribute('role','group');
-const featured=['photo-birthday','ai-bouquet-sunlit','photo-retriever-smile'].map(id=>VISUALS.find(card=>card.id===id));
-let selected=0,renderedSelection='',featuredRequest=0;
-const pickButtons=featured.map((_,index)=>{
- const button=make('button');button.type='button';
- button.onclick=()=>syncFeatured(index);
- picks.append(button);
- return button;
-});
-art.append(letter,picks);
-
-function syncFeatured(index=selected){
- selected=index;
- const labels=x(), template=featured[index],key=lang+':'+index;
- for(const [i,button] of pickButtons.entries()){
-  button.textContent=labels.picks[i];
-  button.setAttribute('aria-pressed',String(i===index));
- }
- picks.setAttribute('aria-label',labels.pickGroup);
- editLabel.lastElementChild.textContent=labels.editCard;
- letter.setAttribute('aria-label',labels.editCard+' · '+labels.picks[index]);
- if(key===renderedSelection||screen!=='home')return;
- const changedCard=renderedSelection.split(':')[1]!==String(index);
- renderedSelection=key;
- const request=++featuredRequest;
- const motion=changedCard&&coverImage.hasAttribute('src')&&!reducedMotion.matches;
- cover.getAnimations().forEach(animation=>animation.cancel());
- coverImage.src=template.thumb;
- if(motion)cover.animate(
-  [{transform:'translate(-50%, 17%) rotate(-3deg) scale(.96)',opacity:.78},
-   {transform:'translate(-50%, -5%) rotate(-8deg) scale(1.015)',opacity:1,offset:.77},
-   {transform:'translateX(-50%) rotate(-7deg)',opacity:1}],
-  {duration:420,easing:'cubic-bezier(.18,.74,.24,1)'}
- );
- window.collectionThumb(template,lang).then(src=>{
-  if(request===featuredRequest)coverImage.src=src;
- }).catch(()=>{});
-}
-letter.onclick=()=>window.openCardEditor(featured[selected]);
-letter.onkeydown=event=>{
- if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
- event.preventDefault();
- const offset=event.key==='ArrowRight'?1:-1;
- syncFeatured((selected+offset+featured.length)%featured.length);
-};
-let swipeStart=null;
-letter.addEventListener('touchstart',event=>{
- swipeStart=event.touches.length===1?event.touches[0]:null;
-},{passive:true});
-letter.addEventListener('touchend',event=>{
- if(!swipeStart)return;
- const end=event.changedTouches[0];
- const dx=end.clientX-swipeStart.clientX,dy=end.clientY-swipeStart.clientY;
- swipeStart=null;
- if(Math.abs(dx)<43||Math.abs(dx)<Math.abs(dy)*1.4)return;
- event.preventDefault();
- syncFeatured((selected+(dx<0?1:-1)+featured.length)%featured.length);
-},{passive:false});
-letter.addEventListener('touchcancel',()=>{swipeStart=null});
+const photo=make('img');photo.src='/brand/letter.webp';photo.alt='';photo.fetchPriority='high';
+const label=make('span','letter-link');label.innerHTML=icon('studio')+'<span></span>';
+letter.append(photo,label);art.append(letter);
+function syncFeatured(){label.lastElementChild.textContent=x().surprise;letter.setAttribute('aria-label',x().surprise)}
 const sectionHead=make('div','home-section-head'),choose=make('h2');sectionHead.append(choose);
 const categories=make('div','home-categories');
 const catDefs=[
@@ -172,15 +112,27 @@ surprise.onclick=()=>{
  lastSurprise=choices[Math.floor(Math.random()*choices.length)];
  window.openCardEditor(lastSurprise);
 };
-sectionHead.append(surprise);
+letter.onclick=surprise.onclick;
+const topics=make('section','quick-topics');
+const topicList=['birthday','morning','thanks','love','name-day','christmas','new-year','church'];
+function drawTopics(){
+ topics.setAttribute('aria-label',lang==='ru'?'Популярные поводы':'Populāri notikumi');
+ topics.replaceChildren(...topicList.filter(id=>CATEGORY_LABELS[id]).map(id=>{
+  const b=make('button');b.type='button';b.textContent=CATEGORY_LABELS[id][lang==='ru'?0:1];
+  b.onclick=()=>{pickView('cards');category=id;filters();render()};
+  return b;
+ }));
+}
+let lastTopicLang;
+
 bottom.append(today,all);
 const homeSearch=make('form','od-home-search'),homeInput=make('input'),homeSubmit=make('button');
 homeSearch.setAttribute('role','search');
 homeInput.type='search';homeInput.id='homeSearch';homeInput.autocomplete='off';homeSubmit.type='submit';homeSubmit.innerHTML=icon('search')+'<span></span>';
 homeSearch.append(homeInput,homeSubmit);
-homeSearch.onsubmit=e=>{e.preventDefault();const query=homeInput.value.trim(),intent=ODSearch.analyze(query);if(/(?:^|\s)(?:gif|гиф|гифка|гифки)(?:\s|$)/i.test(query)){pickView('gif');$('gifSearch').value=query;$('gifOccasion').value='all';$('gifSearch').dispatchEvent(new Event('input'))}else if(intent.intents.includes('invitation')){pickView('design');$('invitationSearch').value=query;$('invitationOccasion').value='all';$('invitationSearch').dispatchEvent(new Event('input'))}else{pickView('cards');category='all';$('style').value='all';$('search').value=query;filters();render();$('search').focus()}};
+homeSearch.onsubmit=e=>{e.preventDefault();const query=homeInput.value.trim(),intent=ODSearch.analyze(query);if(/(?:^|\s)(?:gif|гиф|гифка|гифки)(?:\s|$)/i.test(query)){pickView('gif');$('gifSearch').value=query;$('gifOccasion').value='all';$('gifSearch').dispatchEvent(new Event('input'))}else if(/(?:^|\s)(мемы?|mēmes?|memes?)(?:\s|$)/i.test(query)){pickView('memes');const field=$('creativeMemePanel').querySelector('.tools input[type=search]')||$('archiveSearch');field.value=query.replace(/(?:^|\s)(мемы?|mēmes?|memes?)(?=\s|$)/ig,' ').trim();field.dispatchEvent(new Event('input'));field.focus()}else if(intent.intents.includes('invitation')){pickView('design');$('invitationSearch').value=query;$('invitationOccasion').value='all';$('invitationSearch').dispatchEvent(new Event('input'))}else{pickView('cards');category='all';$('style').value='all';$('search').value=query;filters();render();$('search').focus()}};
 bannerCopy.append(headline,sub,heroActions,homeSearch);banner.append(bannerCopy,art);
-dashboard.append(banner,sectionHead,categories,bottom);hero.prepend(dashboard);
+dashboard.append(banner,topics,sectionHead,categories,bottom);hero.prepend(dashboard);
 
 const pageHead=make('section');pageHead.id='pageHead';
 const pageMark=make('span','section-mark'),sectionTitle=make('h1','section-title'),sectionSub=make('p','section-subtitle');
@@ -223,12 +175,12 @@ function syncShell(){
  profile.setAttribute('aria-pressed',String(screen==='account'));
  surprise.lastElementChild.textContent=l.surprise;
  account.sync(screen==='account');
- nav.setAttribute('aria-label',lang==='ru'?'Разделы приложения':'Lietotnes sadaļas');homeInput.placeholder=lang==='ru'?'Поиск открыток':'Meklēt kartītes';homeInput.setAttribute('aria-label',homeInput.placeholder);homeSubmit.lastElementChild.textContent=lang==='ru'?'Найти':'Meklēt';for(const k of navKeys){tabs[k].innerHTML=icon(k)+'<span></span>';tabs[k].lastElementChild.textContent=l[k];tabs[k].setAttribute('aria-pressed',String(screen===k));tabs[k].onclick=()=>pickView(k)}fav.innerHTML=icon('favorites');fav.setAttribute('aria-label',l.favorites);fav.setAttribute('title',l.favorites);fav.setAttribute('aria-pressed',String(screen==='favorites'));fav.onclick=()=>pickView('favorites');
+ nav.setAttribute('aria-label',lang==='ru'?'Разделы приложения':'Lietotnes sadaļas');homeInput.placeholder=lang==='ru'?'Например, с добрым утром':'Piemēram, labrīt';homeInput.setAttribute('aria-label',homeInput.placeholder);homeSubmit.lastElementChild.textContent=lang==='ru'?'Найти':'Meklēt';for(const k of navKeys){tabs[k].innerHTML=icon(k)+'<span></span>';tabs[k].lastElementChild.textContent=l[k];tabs[k].setAttribute('aria-pressed',String(screen===k));tabs[k].onclick=()=>pickView(k)}fav.innerHTML=icon('favorites');fav.setAttribute('aria-label',l.favorites);fav.setAttribute('title',l.favorites);fav.setAttribute('aria-pressed',String(screen==='favorites'));fav.onclick=()=>pickView('favorites');
  dashboard.hidden=screen!=='home';$('intro').hidden=true;$('aiCompact').hidden=true;$('studioPanel').hidden=screen!=='studio';$('dailyPanel').hidden=screen!=='home';$('animationPanel').hidden=screen!=='gif';$('catalog').hidden=!['home','cards','favorites'].includes(screen);$('creativeMemePanel').hidden=screen!=='memes';$('memePanel').hidden=true;$('professionalPanel').hidden=screen!=='design';$('seoLinks').hidden=true;
  document.body.dataset.screen=screen;
  nav.dataset.hasActive=String(navKeys.includes(screen));
  nav.style.setProperty('--tab-index',Math.max(0,navKeys.indexOf(screen)));
- syncFeatured();
+ syncFeatured();if(lastTopicLang!==lang){drawTopics();lastTopicLang=lang}
  $('ru').setAttribute('aria-pressed',String(lang==='ru'));$('lv').setAttribute('aria-pressed',String(lang==='lv'));
  headlineText.data=l.headline[0];headlineAccent.textContent=l.headline[1];sub.textContent=l.sub;
  browseCards.textContent=l.browse;
@@ -243,7 +195,7 @@ function syncShell(){
 }
 const previous=pickView;let restoring=false,sequence=0,editorTracked=false,booting=true;const back=make('button','header-favorite od-back');back.innerHTML=icon('back');header.prepend(back);
 const routeState=()=>({od:true,screen,seq:sequence,editor:false,category:category,style:$('style').value,query:$('search').value,scroll:window.scrollY});
-function routeURL(target){const u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('category');if(target==='home')u.searchParams.delete('view');else u.searchParams.set('view',target);return u.pathname+u.search}
+function routeURL(target){const u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('category');u.searchParams.delete('style');if(target==='home')u.searchParams.delete('view');else u.searchParams.set('view',target);return u.pathname+u.search}
 function refreshBack(){back.hidden=screen==='home'&&!history.state?.editor;back.setAttribute('aria-label',lang==='ru'?'Назад':'Atpakaļ');back.title=back.getAttribute('aria-label')}
 function animateRoute(reverse){
  if(reducedMotion.matches)return;
@@ -331,5 +283,5 @@ new MutationObserver(()=>{
 dlg.addEventListener('close',()=>{setOpen();account.sync(screen==='account')});window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);
 controls.addEventListener('focusin',e=>{if(!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;setTimeout(()=>{if(!dlg.open||document.activeElement!==e.target)return;const a=e.target.getBoundingClientRect(),b=controls.getBoundingClientRect();if(a.bottom>b.bottom)controls.scrollTop+=a.bottom-b.bottom+12;else if(a.top<b.top)controls.scrollTop-=b.top-a.top+12},180)});
 const postDaily=renderDaily;renderDaily=function(){postDaily();syncEditor()};setTab('text');syncEditor();
-if(navKeys.includes(params.get('view'))||['favorites','account'].includes(params.get('view')))go(params.get('view'),true);else if(initialView==='catalog'&&!params.has('category'))go('home',true);else{if(initialView==='catalog')screen='cards';syncShell()}history.replaceState(routeState(),'');booting=false;refreshBack();
+if(navKeys.includes(params.get('view'))||['favorites','account'].includes(params.get('view')))go(params.get('view'),true);else if(initialView==='catalog'&&!params.has('category'))go('home',true);else{if(initialView==='catalog')screen='cards';syncShell()}if(screen==='cards'){const cat=params.get('category'),sty=params.get('style');if(CATEGORY_LABELS[cat]&&Object.hasOwn(CATEGORY_LABELS,cat))category=cat;if([...$('style').options].some(o=>o.value===sty))$('style').value=sty;filters();render()}history.replaceState(routeState(),'');booting=false;refreshBack();
 })();

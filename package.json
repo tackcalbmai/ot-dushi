@@ -10,9 +10,10 @@
     "@vercel/functions": "3.12.2"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.3.14"
+    "@electric-sql/pglite": "0.3.14",
+    "playwright-core": "1.56.1"
   },
   "scripts": {
-    "test": "node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs"
+    "test": "node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/browser.cjs"
   }
 }
