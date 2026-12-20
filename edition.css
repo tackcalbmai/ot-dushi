@@ -114,3 +114,15 @@ body{background:var(--bg)}
  .home-banner-actions button svg{display:none}
  .date-list .saved-line{gap:4px}
 }
+.brand img{filter:brightness(1.038);mix-blend-mode:multiply}
+.editor-preview{background:#f8efe7}
+.editor-preview-meta{background:#fffcf8;color:#694f53}
+#grid .card-body{position:relative}
+#grid .card-body:has(.ready-actions button[aria-pressed]) h3{margin:0 49px 12px 0;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+#grid .ready-actions button[aria-pressed]{top:9px;right:9px;box-shadow:none;background:var(--soft);border:none}
+#grid .ready-actions button[aria-pressed=true]{background:var(--accent)}
+#catalog>.tools :is(input,select){height:48px;margin:0}
+@media(max-width:700px){
+ #grid .card-body:has(.ready-actions button[aria-pressed]) h3{margin-right:41px;font-size:.86rem}
+ #grid .ready-actions button[aria-pressed]{top:6px;right:4px;width:40px;height:40px;min-height:40px}
+}

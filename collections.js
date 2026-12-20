@@ -1,7 +1,21 @@
 /* Image assets are generated in ChatGPT. This renderer only crops photos and overlays editable typography. */
 (()=>{
 function wrap(ctx,value,width){const result=[];for(const p of String(value||'').split('\n')){let line='';for(const word of p.split(/\s+/)){const trial=(line+' '+word).trim();if(line&&ctx.measureText(trial).width>width){result.push(line);line=''}if(ctx.measureText(word).width>width){for(const char of word){if(line&&ctx.measureText(line+char).width>width){result.push(line);line=''}line+=char}}else line=(line+' '+word).trim()}if(line)result.push(line)}return result}
-function fit(ctx,value,width,height,size,font){let rows;size=Math.max(10,size);do{ctx.font=font(size);rows=wrap(ctx,value,width);if(rows.length*size*1.17<=height||size<=10)break;size=Math.max(10,size*.94)}while(true);return {size,rows,font:font(size)}}
+function fit(ctx,value,width,height,size,font){
+ const words=String(value).trim().split(/\s+/);
+ const initial=Math.max(10,size),min=Math.min(10,initial*.56);
+ size=initial;
+ // Prefer complete words for headings and names, but still wrap long URLs.
+ for(;;){
+  ctx.font=font(size);
+  const canShrink=size>Math.max(min,initial*.44);
+  if(!canShrink||words.every(word=>ctx.measureText(word).width<=width)){
+   const rows=wrap(ctx,value,width);
+   if(rows.length*size*1.17<=height||size<=min)return {size,rows,font:font(size)};
+  }
+  size=Math.max(min,size*.95);
+ }
+}
 function paint(ctx,block,x,y,width,ink,shadow,outline){ctx.save();ctx.font=block.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;if(shadow){ctx.shadowColor=shadow;ctx.shadowBlur=Math.max(1,block.size*.11);ctx.shadowOffsetY=Math.max(0,block.size*.025)}const step=block.size*1.17;let start=y-(block.rows.length-1)*step/2;for(const row of block.rows){if(outline){ctx.lineJoin='round';ctx.lineWidth=Math.max(1.2,block.size*.08);ctx.strokeStyle='#75450c';ctx.strokeText(row,x,start,width)}ctx.fillText(row,x,start,width);start+=step}ctx.restore()}
 function light(ink){const hex=String(ink||'').replace('#','');if(hex.length!==6)return false;const n=parseInt(hex,16);return ((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)>160}
 window.drawCollection=function(cv,img,t,a,b,d,color,scale=1){if(!t||t.kind!=='design'||!img?.naturalWidth)return false;const ctx=cv.getContext('2d'),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
