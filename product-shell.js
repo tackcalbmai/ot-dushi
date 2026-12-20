@@ -160,6 +160,7 @@ resultArt.append(resultImage);
 resultPlaceholder.append(resultArt,resultTitle,resultHint);
 studioOutput.append(resultPlaceholder,$('aiWaiting'),$('result'));
 studio.append(studioHeading,studioForm,studioOutput);
+$('pilotCode').after($('checkAccess'));
 const account=window.createAccountView({icon,make,go:target=>pickView(target),reducedMotion});
 hero.after(account.pane);
 document.addEventListener('od:archive-result',()=>{
@@ -275,7 +276,7 @@ function updateMeta(){
 $('exportQuality').addEventListener('change',updateMeta);
 new MutationObserver(updateMeta).observe(canvas,{attributes:true,attributeFilter:['width','height']});
 function viewport(){if(!dlg.open)return;const vv=window.visualViewport;const h=vv?vv.height:window.innerHeight;dlg.style.setProperty('--od-editor-height',Math.round(h)+'px');dlg.style.setProperty('--od-editor-top',Math.round(vv?.offsetTop||0)+'px');document.documentElement.classList.toggle('od-keyboard',window.innerHeight-h>100||window.screen.height-h>300)}
-const setOpen=()=>{if(dlg.open){if(editorOrigin&&!reducedMotion.matches)dlg.dataset.motion='shared';if(!editorTracked&&!restoring){history.replaceState(routeState(),'');sequence++;history.pushState({od:true,screen,seq:sequence,editor:true,templateId:window.ODCurrentTemplate||null},'',routeURL(screen));editorTracked=true}document.documentElement.classList.add('od-editor-open');document.body.classList.add('od-editor-open');setTab('text');syncEditor();viewport()}else{if(editorTracked){editorTracked=false;if(!restoring&&history.state?.editor)history.back()}delete dlg.dataset.motion;editorOrigin=null;dlg.querySelector('.editor-letter-transition')?.remove();document.documentElement.classList.remove('od-editor-open','od-keyboard');document.body.classList.remove('od-editor-open')}};
+const setOpen=()=>{if(dlg.open){if(editorOrigin&&!reducedMotion.matches)dlg.dataset.motion='shared';if(!editorTracked&&!restoring){history.replaceState(routeState(),'');sequence++;history.pushState({od:true,screen,seq:sequence,editor:true,templateId:window.ODCurrentTemplate||null},'',location.href);editorTracked=true}document.documentElement.classList.add('od-editor-open');document.body.classList.add('od-editor-open');setTab('text');syncEditor();viewport()}else{if(editorTracked){editorTracked=false;if(!restoring&&history.state?.editor)history.back()}delete dlg.dataset.motion;editorOrigin=null;dlg.querySelector('.editor-letter-transition')?.remove();document.documentElement.classList.remove('od-editor-open','od-keyboard');document.body.classList.remove('od-editor-open')}};
 new MutationObserver(setOpen).observe(dlg,{attributes:true,attributeFilter:['open']});
 new MutationObserver(()=>{
  if(!dlg.hasAttribute('aria-busy'))requestAnimationFrame(animateEditorArtwork);

@@ -78,6 +78,7 @@
    f.value=f.maxLength>0?v.slice(0,f.maxLength):v;
    if(key==='captionLanguage')f.dispatchEvent(new Event('change'));
   }
+  if(d.occasion)$('captionControls').hidden=true;
   $('creativeTop').dispatchEvent(new Event('input'));
  }
  function showDrafts(){
@@ -145,6 +146,12 @@
   }
  }
  window.addEventListener('storage',e=>{if(e.key===draftKey)showDrafts();if(e.key===eventKey)showEvents();if(e.key===favKey){favorites=new Set(read(favKey).filter(id=>VISUALS.some(v=>v.id===id)));render();document.dispatchEvent(new Event('od:favorites-changed'))}});
+ document.addEventListener('od:template-opened',ev=>{
+  const card=VISUALS.find(c=>c.id===ev.detail);
+  $('creativeDetailsLabel').textContent=card?.section==='design'?tr('Дата, время, место','Datums, laiks, vieta'):tr('Дополнительная строка','Papildu rinda');
+  $('captionLanguage').setAttribute('aria-label',tr('Язык поздравления','Apsveikuma valoda'));
+  $('captionPreset').setAttribute('aria-label',tr('Вариант текста','Teksta variants'));
+ });
  const previousLang=studioLanguage;studioLanguage=function(){previousLang();sync()};
  sync();syncFilters();syncResults();
 })();

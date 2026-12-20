@@ -72,14 +72,14 @@ async function checkWallet(){
 $('checkAccess').onclick=async()=>{
  if(checkingCode||busy||!status.access)return;
  checkingCode=true;
- const revision=accessRevision;
+ const revision=accessRevision,entered=$('pilotCode').value.trim();
  studioLanguage();
  try{
   await checkWallet();
   setGenerationStatus(()=>lang==='ru'?'Код действителен.':'Kods ir derīgs.');
  }catch(e){
-  if(revision===accessRevision||e.message==='pilot_code'&&!verifiedCode&&revision+1===accessRevision&&!!$('pilotCode').value.trim()){
-   if(e.message==='pilot_code')clearAccess();
+  if(revision===accessRevision||e.message==='pilot_code'&&!verifiedCode&&revision+1===accessRevision&&entered===$('pilotCode').value.trim()){
+   if(e.message==='pilot_code'&&revision===accessRevision)clearAccess();
    setGenerationError(e);
   }
  }finally{

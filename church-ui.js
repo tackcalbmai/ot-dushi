@@ -39,11 +39,14 @@ async function compose(item){
  if(exact)return open(exact);
  const card=cardFor(item.marian?'mary':'saint');
  const heading=dayLabel(),key=displayed+'|'+item.name;
+ const inscription=item.marian&&/иконы/i.test(item.name)?'Празднование в честь '+item.name:
+  /^(?:прп|свт|сщмч|мч|блж|прпмч|новмч|новсвщмч|мц|прав|ап|вмч|вмц)\./i.test(item.name)?'День памяти '+item.name:item.name;
  await window.openCardEditor(card);
  if(!$('creativeDialog').open||window.ODCurrentTemplate!==card.id)return;
  $('creativeDialog').dataset.occasion=key;
+ $('captionControls').hidden=true;
  $('creativeTop').value=heading;
- $('creativeBottom').value=item.name.length<=240?item.name:item.name.slice(0,236).replace(/\s+\S*$/,'')+'…';
+ $('creativeBottom').value=inscription.length<=240?inscription:inscription.slice(0,236).replace(/\s+\S*$/,'')+'…';
  $('creativeDetails').value=localized('Мира и добра вашему дому!','Mieru un labestību jūsu mājās!');
  $('creativeTop').dispatchEvent(new Event('input'));
 }

@@ -5,7 +5,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
    saved:'Избранное',recent:'Недавно открывали',empty:'Здесь появятся открытки, которые вы открывали в редакторе.',
    clear:'Очистить список',cleared:'Список очищен',browse:'Выбрать открытку',access:'Доступ к AI',
    checking:'Проверяем доступ…',offline:'Сервис доступа сейчас недоступен.',preview:'В этой сборке доступен редактор готовых открыток. AI отключён.',
-   enter:'Войдите по персональному коду, чтобы увидеть баланс, архив и платежи.',
+   enter:'Войдите по персональному коду, чтобы увидеть баланс, архив и историю операций.',
    connected:'Код подтверждён в этой вкладке.',leave:'Выйти из доступа AI',left:'Доступ в этой вкладке закрыт.',
    create:'Открыть AI-студию',unavailable:'Создание открыток с AI временно недоступно. Архив и баланс доступны по коду.'
   },
@@ -14,7 +14,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
    saved:'Izlase',recent:'Nesen atvērtās',empty:'Šeit būs kartītes, ko atvērāt redaktorā.',
    clear:'Notīrīt sarakstu',cleared:'Saraksts notīrīts',browse:'Izvēlēties kartīti',access:'MI piekļuve',
    checking:'Pārbaudām piekļuvi…',offline:'Piekļuves pakalpojums šobrīd nav pieejams.',preview:'Šajā versijā var izmantot gatavo kartīšu redaktoru. MI nav ieslēgts.',
-   enter:'Ievadiet personīgo kodu, lai redzētu atlikumu, arhīvu un maksājumus.',
+   enter:'Ievadiet personīgo kodu, lai redzētu atlikumu, arhīvu un darījumu vēsturi.',
    connected:'Kods apstiprināts šajā cilnē.',leave:'Iziet no MI piekļuves',left:'MI piekļuve šajā cilnē slēgta.',
    create:'Atvērt MI studiju',unavailable:'MI izveide īslaicīgi nav pieejama. Ar kodu var atvērt arhīvu un apskatīt atlikumu.'
   }
@@ -136,7 +136,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
     const image = make('img');
     image.src = card.thumb;
     image.alt = '';
-    image.loading = 'lazy';
+    image.decoding = 'async';
     const name = make('span');
     name.textContent = card[lang];
     control.append(image,name);

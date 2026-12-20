@@ -56,6 +56,7 @@ async function run(){
   await click('#creativeClose');await p.waitForTimeout(150);
   await click('#grid .card img');
   await p.locator('.save-draft').waitFor();
+  assert.equal(new URL(p.url()).searchParams.get('category'),'church');
   await p.fill('#creativeTop','Kartīte · тест');
   await click('.save-draft');await click('#creativeClose');await p.waitForTimeout(150);
   await click('#tab-account');await check('account');
@@ -68,12 +69,19 @@ async function run(){
   await click('#creativeClose');await p.waitForTimeout(150);
   for(const name of ['design','gif','memes','studio']){await click('#tab-'+name);await check(name)}
   await click('.catalog-fallback');await check('cards');
+  await click('#grid .ready-actions button[aria-pressed]');
+  await click('#tab-favorites');await check('favorites');
+  await click('#grid .ready-actions button[aria-pressed]');
+  await p.locator('.empty-saved').waitFor();
+  await click('.empty-saved button');await check('cards');
   const [png]=await Promise.all([p.waitForEvent('download'),click('#grid .ready-actions button.primary')]);
   assert.equal(fs.readFileSync(await png.path()).subarray(1,4).toString(),'PNG');
   await p.goto('https://test.local/admin-access.html');
   await click('#login');await click('#preset');assert.equal(await p.inputValue('#credits'),'10');
   await click('#create');await click('#useCode');await p.waitForURL('**/?lang=ru&view=studio');
-  await check('studio');await p.close();
+  await check('studio');
+  await p.locator('#wallet').waitFor();
+  await p.close();
  }
  }finally{await browser.close()}
 }
