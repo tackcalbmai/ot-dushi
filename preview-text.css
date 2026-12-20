@@ -1,0 +1,33 @@
+.editor-canvas-wrap{position:relative;isolation:isolate;grid-template: minmax(0,1fr)/minmax(0,1fr)}
+#creativeDialog .editor-preview-meta,#creativeDialog[aria-busy] .text-tools,#creativeDialog[aria-busy] .text-overlay{display:none}
+#creativeCanvas{cursor:copy}
+#generated,#animationGrid img[role=button]{cursor:pointer}
+#animationGrid .gif-text-edit{grid-column:1/-1}
+.text-overlay{position:absolute;pointer-events:none;z-index:1;overflow:hidden}
+#creativeDialog .text-hit{position:absolute;min-height:0;min-width:0;max-width:none;max-height:none;display:block;margin:0;padding:0;border:1px dashed transparent;border-radius:6px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:transparent;transform:none;transition:background .12s,border-color .12s;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#creativeDialog .text-hit[hidden],#creativeDialog .text-popup[hidden],#creativeDialog .text-tools[hidden]{display:none!important}
+#creativeDialog .text-hit:focus-visible,#creativeDialog .text-hit.moving{background:#fffcf81a;border-color:white;box-shadow:0 0 0 1px #681832bd,inset 0 0 0 1px #68183291;outline:0}
+#creativeDialog .text-hit.moving{cursor:grabbing;z-index:3}
+@media(hover:hover){
+ #creativeDialog .text-hit:hover{border-color:white;box-shadow:0 0 0 1px #681832bd,inset 0 0 0 1px #68183291}
+}
+.text-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:38px;flex-shrink:0;width:100%;padding:0 2px;text-align:center}
+.text-help{color:#634349;font-size:.84rem;line-height:1.24;flex:1 1 155px;text-wrap:balance}
+#creativeDialog .text-tools button,#creativeDialog .text-buttons button{width:auto;margin:0;border-radius:12px;padding:7px 12px;min-height:38px;line-height:1.15;background:#fffcf8;border:1px solid #e4d3c9;color:#761836;font-weight:600;font-size:.84rem}
+#creativeDialog .text-popup{position:absolute;z-index:4;padding:8px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;max-height:calc(100% - 2px);background:#fffaf6;border-radius:16px;border:1px solid #e2cac5;box-shadow:0 8px 26px #34172642}
+#creativeDialog .text-inline{width:100%;display:block;min-height:0;height:68px;max-height:100%;background:white;color:#341726;padding:8px;border:1px solid #bf7a90;border-radius:10px;outline:none;font-size:16px;line-height:1.35;resize:none;margin:0}
+.text-buttons{display:flex;justify-content:flex-end;gap:6px}
+#creativeDialog .text-buttons .text-done{background:var(--accent);border-color:var(--accent);color:white}
+.typing-on-card .text-tools{display:none}
+@media(max-width:700px){
+ .text-tools{min-height:36px;gap:5px}
+ .text-help{font-size:.77rem;flex-basis:100px}
+ #creativeDialog .text-tools button{font-size:.78rem;min-height:36px;padding:6px 9px}
+ .od-keyboard #creativeDialog[open]:has(.typing-on-card){grid-template-rows:auto minmax(110px,1fr) 0 0 auto}
+ .od-keyboard #creativeDialog:has(.typing-on-card) :is(.editor-tabs,.editor-controls){visibility:hidden}
+}
+@media(max-height:500px){
+ #creativeDialog[open]:has(.typing-on-card){grid-template-rows:auto minmax(105px,1fr) 0 0 auto;grid-template-areas:"head" "preview" "tabs" "controls" "foot";grid-template-columns:1fr}
+ #creativeDialog:has(.typing-on-card) :is(.editor-tabs,.editor-controls){visibility:hidden}
+ .text-tools .text-help{display:none}
+}

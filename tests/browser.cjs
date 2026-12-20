@@ -7,7 +7,7 @@ async function run(){
  const browser=await chromium.launch({executablePath:exe,headless:true});
  try {
  for(const [width,lang] of [[390,'ru'],[320,'lv'],[820,'ru'],[1350,'lv']]){
-  const p=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+  const p=await browser.newPage({viewport:{width,height:844},hasTouch:width<600,reducedMotion:'reduce'});
   const errors=[];
   p.setDefaultTimeout(7500);
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
@@ -57,7 +57,51 @@ async function run(){
   await click('#grid .card img');
   await p.locator('.save-draft').waitFor();
   assert.equal(new URL(p.url()).searchParams.get('category'),'church');
+  const top=p.locator('.text-hit[data-field="creativeTop"]');
+  const box=async()=>await top.boundingBox();
+  const centre=async()=>{
+   const a=await box(),b=await p.locator('.text-overlay').boundingBox();
+   return [(a.x+a.width/2-b.x)/b.width,(a.y+a.height/2-b.y)/b.height];
+  };
+  await top.waitFor();
+  if(width<600)await top.tap();else await top.click();
+  await p.fill('.text-inline','No sirds');
+  await click('.text-done');
+  assert.equal(await p.inputValue('#creativeTop'),'No sirds');
+  await top.click();await p.fill('.text-inline','Cancel');await click('.text-cancel');
+  assert.equal(await p.inputValue('#creativeTop'),'No sirds');
+  const origin=await centre(),a=await box(),b=await p.locator('.text-overlay').boundingBox();
+  const x=a.x+a.width/2,y=a.y+a.height/2;
+  const destination=x-b.width*.33;
+  if(width<600){
+   const session=await p.context().newCDPSession(p);
+   for(const [type,position] of [['touchStart',x],['touchMove',x-12],['touchMove',destination],['touchEnd',null]]){
+    await session.send('Input.dispatchTouchEvent',{type,touchPoints:position===null?[]:[{x:position,y}]});
+   }
+   await session.detach();
+  }else{
+   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(destination,y,{steps:6});await p.mouse.up();
+  }
+  await p.waitForFunction(()=>Object.hasOwn(ODText.snapshot(),'creativeTop'));
+  const moved=await centre();
+  assert.ok(Math.abs(origin[0]-moved[0]-.33)<.035,'drag '+JSON.stringify([origin,moved]));
+  assert.equal(await p.locator('.text-popup').isVisible(),false);
+  await p.locator('.text-hit[data-field=creativeBottom]').press('ArrowDown');
+  assert.ok(await p.evaluate(()=>Object.hasOwn(ODText.snapshot(),'creativeBottom')));
+  const [exported]=await Promise.all([p.waitForEvent('download'),click('#creativeSave')]);
+  const data=fs.readFileSync(await exported.path()).toString('base64');
+  const pixelsMatch=await p.evaluate(async bytes=>{
+    const ref=document.querySelector('#creativeCanvas'),im=new Image();
+    im.src='data:image/png;base64,'+bytes;await im.decode();
+    const test=document.createElement('canvas');test.width=im.width;test.height=im.height;
+    const ctx=test.getContext('2d');ctx.drawImage(im,0,0);
+    const png=ctx.getImageData(0,0,test.width,test.height).data,live=ref.getContext('2d').getImageData(0,0,ref.width,ref.height).data;
+    return png.length===live.length&&png.every((v,i)=>v===live[i]);
+  },data);
+  assert.ok(pixelsMatch,'PNG matches preview pixels');
+  console.log('PASS inline edit, cancel, drag, keyboard and PNG',width);
   await p.fill('#creativeTop','Kartīte · тест');
+
   await click('.save-draft');await click('#creativeClose');await p.waitForTimeout(150);
   await click('#tab-account');await check('account');
   await p.fill('.date-form input:first-child','Jāņi');await p.fill('.date-form input[type=date]','2028-06-24');await click('.date-form button');await p.reload();
@@ -66,7 +110,26 @@ async function run(){
   assert.match(fs.readFileSync(await download.path(),'utf8'),/RRULE:FREQ=YEARLY/);
   await click('.saved-open');await p.locator('.save-draft').waitFor();
   assert.equal(await p.inputValue('#creativeTop'),'Kartīte · тест');
+  assert.ok(Math.abs((await centre())[0]-moved[0])<.035,'draft position');
   await click('#creativeClose');await p.waitForTimeout(150);
+    await click('#tab-design');
+  await click('#professionalGrid .template-tile');
+  await top.waitFor();
+  await p.fill('#creativeDetails','12.00');await p.locator('.text-hit[data-field=creativeDetails]').press('ArrowLeft');
+  assert.ok(await p.evaluate(()=>Object.hasOwn(ODText.snapshot(),'creativeDetails')));
+  await click('.text-reset');assert.deepEqual(await p.evaluate(()=>ODText.snapshot()),{});
+  await click('#creativeClose');await p.waitForTimeout(150);
+  await click('#tab-gif');await click('#animationGrid .card:not(.od-native-gif) .gif-text-edit');await top.waitFor();
+  await click('#creativeClose');await p.waitForTimeout(150);
+  await click('#tab-memes');
+  await p.setInputFiles('#ownPhoto','brand/letter.webp');
+  await click('.text-add');await p.fill('.text-inline','Foto');await click('.text-done');
+  await top.waitFor();await top.press('ArrowDown');
+  await p.selectOption('#creativeLayout','overlay');
+  await top.click();await p.fill('.text-inline','Meme');await click('.text-done');
+  assert.equal(await p.inputValue('#creativeTop'),'Meme');
+  await click('#creativeClose');await p.waitForTimeout(150);
+  console.log('PASS invitation, GIF template, photo, meme',width);
   for(const name of ['design','gif','memes','studio']){await click('#tab-'+name);await check(name)}
   await click('.catalog-fallback');await check('cards');
   await click('#grid .ready-actions button[aria-pressed]');

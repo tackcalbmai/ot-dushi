@@ -79,6 +79,7 @@
    if(key==='captionLanguage')f.dispatchEvent(new Event('change'));
   }
   if(d.occasion)$('captionControls').hidden=true;
+  window.ODText?.restore(d.positions);
   $('creativeTop').dispatchEvent(new Event('input'));
  }
  function showDrafts(){
@@ -98,7 +99,7 @@
   const id=window.ODCurrentTemplate;if(!id||$('creativeDialog').hasAttribute('aria-busy'))return;
   const values=Object.fromEntries(fields.map(k=>[k,$(k).value]));
   const occasion=$('creativeDialog').dataset.occasion;
-  if(write(draftKey,[{id,values,occasion},...drafts().filter(d=>d.id!==id||d.occasion!==occasion)])){
+  if(write(draftKey,[{id,values,occasion,positions:window.ODText?.snapshot()},...drafts().filter(d=>d.id!==id||d.occasion!==occasion)])){
    $('creativeStatus').textContent=tr('Черновик сохранён в кабинете на этом устройстве.','Melnraksts saglabāts šīs ierīces profilā.');showDrafts();
   }else $('creativeStatus').textContent=tr('Не удалось сохранить черновик.','Melnrakstu nevarēja saglabāt.');
  });
