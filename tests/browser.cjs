@@ -119,7 +119,11 @@ async function run(){
   assert.ok(await p.evaluate(()=>Object.hasOwn(ODText.snapshot(),'creativeDetails')));
   await click('.text-reset');assert.deepEqual(await p.evaluate(()=>ODText.snapshot()),{});
   await click('#creativeClose');await p.waitForTimeout(150);
-  await click('#tab-gif');await click('#animationGrid .card:not(.od-native-gif) .gif-text-edit');await top.waitFor();
+  await click('#tab-gif');
+  await click('#animationGrid .od-native-gif .gif-text-edit');
+  await click('.text-add');await p.fill('.text-inline','GIF');await click('.text-done');
+  await top.waitFor();await click('#creativeClose');await p.waitForTimeout(150);
+  await click('#animationGrid .card:not(.od-native-gif) .gif-text-edit');await top.waitFor();
   await click('#creativeClose');await p.waitForTimeout(150);
   await click('#tab-memes');
   await p.setInputFiles('#ownPhoto','brand/letter.webp');
@@ -132,6 +136,13 @@ async function run(){
   await click('#creativeClose');await p.waitForTimeout(150);
   console.log('PASS invitation, GIF template, photo, meme',width);
   for(const name of ['design','gif','memes','studio']){await click('#tab-'+name);await check(name)}
+  await p.evaluate(()=>{
+   const image=document.querySelector('#generated');image.src='/brand/letter.webp';
+   document.querySelector('#result').hidden=false;
+  });
+  await click('#captionResult');await click('.text-add');await p.fill('.text-inline','AI');await click('.text-done');
+  await top.waitFor();await click('#creativeClose');await p.waitForTimeout(150);
+  console.log('PASS flat GIF and simulated studio image',width);
   await click('.catalog-fallback');await check('cards');
   await click('#grid .ready-actions button[aria-pressed]');
   await click('#tab-favorites');await check('favorites');

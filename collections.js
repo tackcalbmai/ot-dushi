@@ -3,6 +3,7 @@
 function wrap(ctx,value,width){const result=[];for(const p of String(value||'').split('\n')){let line='';for(const word of p.split(/\s+/)){const trial=(line+' '+word).trim();if(line&&ctx.measureText(trial).width>width){result.push(line);line=''}if(ctx.measureText(word).width>width){for(const char of word){if(line&&ctx.measureText(line+char).width>width){result.push(line);line=''}line+=char}}else line=(line+' '+word).trim()}if(line)result.push(line)}return result}
 function fit(ctx,value,width,height,size,font){
  const words=String(value).trim().split(/\s+/);
+ let firstFit;
  const initial=Math.max(10,size),min=Math.min(10,initial*.56);
  size=initial;
  // Prefer complete words for headings and names, but still wrap long URLs.
@@ -11,7 +12,12 @@ function fit(ctx,value,width,height,size,font){
   const canShrink=size>Math.max(min,initial*.44);
   if(!canShrink||words.every(word=>ctx.measureText(word).width<=width)){
    const rows=wrap(ctx,value,width);
-   if(rows.length*size*1.17<=height||size<=min)return {size,rows,font:font(size)};
+   if(rows.length*size*1.17<=height||size<=min){
+    const candidate={size,rows,font:font(size)};
+    if(!firstFit)firstFit=candidate;
+    if(!rows.slice(0,-1).some(row=>/^(?:в|к|с|у|о|и|на|со|от|за|ar|un|no)$/iu.test(row)))return candidate;
+    if(size<=min||size<firstFit.size*.78)return firstFit;
+   }
   }
   size=Math.max(min,size*.95);
  }

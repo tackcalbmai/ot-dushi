@@ -17,12 +17,13 @@
  const clamp=(n,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,n));
  const available=()=>fields.findIndex((f,i)=>!f.value.trim()&&(i<2||$('creativeLayout').value==='design'));
  function sync(){
-  help.textContent=t('Тяните текст или нажмите, чтобы изменить','Velciet tekstu vai pieskarieties, lai rediģētu');
+  help.textContent=t('Перетащите текст или нажмите для правки','Velciet tekstu vai pieskarieties, lai rediģētu');
   add.textContent=t('+ Текст','+ Teksts');
   reset.textContent=t('Вернуть на место','Atjaunot vietas');
   cancel.textContent=t('Отмена','Atcelt');done.textContent=t('Готово','Gatavs');
   controls.hidden=!ready;add.hidden=available()<0;reset.hidden=!Object.keys(locations).length;
   help.hidden=!Object.keys(bounds).length;
+  controls.classList.toggle('has-placement',!reset.hidden);
   if(help.hidden) add.textContent=t('+ Добавить текст','+ Pievienot tekstu');
  }
  function place(key,ctx,lines,x,y,width,height,fontSize){
@@ -57,7 +58,12 @@
    const {x,y}=editing,sw=stage.clientWidth,sh=stage.clientHeight;
    popup.style.width=Math.min(355,sw-6)+'px';
    popup.style.left=clamp(g.x+x*g.w-popup.offsetWidth/2,3,sw-popup.offsetWidth-3)+'px';
-   popup.style.top=clamp(g.y+y*g.h-popup.offsetHeight/2,1,sh-popup.offsetHeight-1)+'px';
+   const r=bounds[editing.key]||{y,h:0};
+   const above=g.y+(r.y-r.h/2)*g.h-popup.offsetHeight-9;
+   const below=g.y+(r.y+r.h/2)*g.h+9;
+   const limit=sh-popup.offsetHeight-1;
+   const top=editing.above?(above>=1?above:below<=limit?below:1):(below<=limit?below:above>=1?above:limit);
+   popup.style.top=clamp(top,1,limit)+'px';
   }
  }
  function paint(){fields[0].dispatchEvent(new Event('input'))}
@@ -67,13 +73,14 @@
   const prev=editing;editing=null;popup.hidden=true;input.blur();
   stage.parentElement.classList.remove('typing-on-card');
   if(restore){$(prev.key).value=prev.value;locations=prev.before;paint()}
+  else if(!$(prev.key).value.trim())delete locations[prev.key];
   sync();
  }
  function edit(key,point){
   if(!ready||gesture)return;
   closeEdit();
   const f=$(key),r=bounds[key]||point||{x:.5,y:.5};
-  editing={key,x:r.x,y:r.y,value:f.value,before:{...locations}};
+  editing={key,x:r.x,y:r.y,above:r.y>.5,value:f.value,before:{...locations}};
   if(point)locations[key]=point;
   input.value=f.value;input.maxLength=f.maxLength>0?f.maxLength:240;
   input.placeholder=t('Введите текст','Ievadiet tekstu');

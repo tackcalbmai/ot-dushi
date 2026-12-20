@@ -18,7 +18,11 @@
 #creativeDialog .text-inline{width:100%;display:block;min-height:0;height:68px;max-height:100%;background:white;color:#341726;padding:8px;border:1px solid #bf7a90;border-radius:10px;outline:none;font-size:16px;line-height:1.35;resize:none;margin:0}
 .text-buttons{display:flex;justify-content:flex-end;gap:6px}
 #creativeDialog .text-buttons .text-done{background:var(--accent);border-color:var(--accent);color:white}
-.typing-on-card .text-tools{display:none}
+.typing-on-card .text-tools{visibility:hidden}
+@media(max-width:700px){
+ .text-tools.has-placement .text-help{display:none}
+ .od-keyboard .typing-on-card .text-tools{display:none}
+}
 @media(max-width:700px){
  .text-tools{min-height:36px;gap:5px}
  .text-help{font-size:.77rem;flex-basis:100px}
