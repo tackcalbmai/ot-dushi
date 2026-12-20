@@ -125,6 +125,7 @@ async function run(){
   await p.setInputFiles('#ownPhoto','brand/letter.webp');
   await click('.text-add');await p.fill('.text-inline','Foto');await click('.text-done');
   await top.waitFor();await top.press('ArrowDown');
+  await click('#editor-tab-style');
   await p.selectOption('#creativeLayout','overlay');
   await top.click();await p.fill('.text-inline','Meme');await click('.text-done');
   assert.equal(await p.inputValue('#creativeTop'),'Meme');
