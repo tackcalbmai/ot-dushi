@@ -71,6 +71,7 @@
   const card=VISUALS.find(t=>t.id===d.id);if(!card)return;
   await window.openCardEditor(card);
   if(!$('creativeDialog').open||window.ODCurrentTemplate!==card.id)return;
+  if(d.occasion)$('creativeDialog').dataset.occasion=d.occasion;
   for(const key of fields){
    const f=$(key),v=d.values[key];if(!f||typeof v!=='string')continue;
    if(f.tagName==='SELECT'&&![...f.options].some(o=>o.value===v))continue;
@@ -82,20 +83,21 @@
  function showDrafts(){
   const arr=drafts();draftTitle.hidden=draftList.hidden=draftNote.hidden=!arr.length;
   draftTitle.textContent=tr('Черновики','Melnraksti');
-  draftNote.textContent=tr('На этом устройстве · один черновик на шаблон','Šajā ierīcē · viens melnraksts katrai veidnei');
+  draftNote.textContent=tr('На этом устройстве · отдельно для каждого шаблона и дня памяти','Šajā ierīcē · katrai veidnei un piemiņas dienai atsevišķi');
   draftList.replaceChildren();
   for(const d of arr){
    const card=VISUALS.find(t=>t.id===d.id),line=make('div','saved-line'),open=button('saved-open',()=>reopen(d)),img=make('img');
    img.src=card.thumb;img.alt='';img.loading='lazy';
-   open.append(img,make('span','',d.values.creativeTop||card[lang]));
-   const del=button('remove-item',()=>{if(confirm(tr('Удалить этот черновик?','Dzēst šo melnrakstu?'))&&write(draftKey,drafts().filter(x=>x.id!==d.id)))showDrafts()},'×');
+   open.append(img,make('span','',d.occasion?d.values.creativeTop+' · '+d.values.creativeBottom:d.values.creativeTop||card[lang]));
+   const del=button('remove-item',()=>{if(confirm(tr('Удалить этот черновик?','Dzēst šo melnrakstu?'))&&write(draftKey,drafts().filter(x=>x.id!==d.id||x.occasion!==d.occasion)))showDrafts()},'×');
    del.setAttribute('aria-label',tr('Удалить черновик','Dzēst melnrakstu')+' · '+card[lang]);line.append(open,del);draftList.append(line);
   }
  }
  const saveDraft=button('save-draft',()=>{
   const id=window.ODCurrentTemplate;if(!id||$('creativeDialog').hasAttribute('aria-busy'))return;
   const values=Object.fromEntries(fields.map(k=>[k,$(k).value]));
-  if(write(draftKey,[{id,values},...drafts().filter(d=>d.id!==id)])){
+  const occasion=$('creativeDialog').dataset.occasion;
+  if(write(draftKey,[{id,values,occasion},...drafts().filter(d=>d.id!==id||d.occasion!==occasion)])){
    $('creativeStatus').textContent=tr('Черновик сохранён в кабинете на этом устройстве.','Melnraksts saglabāts šīs ierīces profilā.');showDrafts();
   }else $('creativeStatus').textContent=tr('Не удалось сохранить черновик.','Melnrakstu nevarēja saglabāt.');
  });

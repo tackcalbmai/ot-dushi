@@ -18,10 +18,85 @@ const open=id=>{const c=cardFor(id);if(c)window.openCardEditor(c)};
 browse.onclick=()=>{pickView('cards');category='church';$('search').value='';$('style').value='all';filters();render();$('catalog').scrollIntoView({block:'start',behavior:'smooth'})};
 cover.onclick=()=>{const event=C.upcoming(new Date(),1)[0];if(event)open(event.id)};
 custom.onclick=()=>open('saint');
+const saints=create('details');saints.className='saints';
+const summary=create('summary'),filter=create('input'),hint=create('p'),names=create('div');
+const credit=create('a','Orthodox Calendar API ↗');
+credit.href='https://api.ispovednik.org/';credit.target='_blank';credit.rel='noopener noreferrer';
+filter.type='search';filter.maxLength=80;filter.hidden=true;hint.setAttribute('role','status');
+saints.append(summary,filter,hint,names,credit);dateRow.after(saints);
+const cache=new Map();
+let displayed='',pending=null,items=[],requested='';
+const localized=(ru,lv)=>lang==='ru'?ru:lv;
+const normalize=s=>s.toLowerCase().replaceAll('ё','е').trim();
+const dayLabel=()=>new Date(displayed+'T12:00Z').toLocaleDateString(lang==='ru'?'ru-RU':'lv-LV',{day:'numeric',month:'long',timeZone:'Europe/Riga'});
+function identify(item){
+ const name=normalize(item.name);
+ const mapping=[[/никола[яй].*мир.*ликийск/,'nicholas'],[/ксени[яи].*петербургск/,'xenia'],[/матрон[ыа].*московск/,'matrona'],[/серафим.*саровск/,'seraphim'],[/георги.*победонос/,'george'],[/рождество господа.*христа/,'nativity']];
+ return mapping.find(([re])=>re.test(name))?.[1];
+}
+async function compose(item){
+ const exact=identify(item);
+ if(exact)return open(exact);
+ const card=cardFor(item.marian?'mary':'saint');
+ const heading=dayLabel(),key=displayed+'|'+item.name;
+ await window.openCardEditor(card);
+ if(!$('creativeDialog').open||window.ODCurrentTemplate!==card.id)return;
+ $('creativeDialog').dataset.occasion=key;
+ $('creativeTop').value=heading;
+ $('creativeBottom').value=item.name.length<=240?item.name:item.name.slice(0,236).replace(/\s+\S*$/,'')+'…';
+ $('creativeDetails').value=localized('Мира и добра вашему дому!','Mieru un labestību jūsu mājās!');
+ $('creativeTop').dispatchEvent(new Event('input'));
+}
+function listDay(){
+ const query=normalize(filter.value),hits=items.filter(item=>normalize(item.name).includes(query));
+ names.replaceChildren();
+ hint.textContent=hits.length?localized('Выберите название для открытки. Текст можно изменить.','Izvēlieties ierakstu kartītei. Nosaukumi ir krievu valodā, tekstu var mainīt.'):localized('Попробуйте часть имени.','Mēģiniet ievadīt vārda daļu.');
+ for(const item of hits){
+  const button=create('button');button.type='button';
+  const image=create('img');image.src=cardFor(identify(item)||(item.marian?'mary':'saint')).thumb;image.alt='';image.loading='lazy';
+  const text=create('span',item.name);text.lang='ru';
+  const arrow=create('span','›');arrow.setAttribute('aria-hidden','true');
+  button.append(image,text,arrow);button.onclick=()=>compose(item);names.append(button);
+ }
+}
+async function fetchDay(){
+ if(!saints.open)return;
+ const key=displayed;
+ if(key<'2000-01-01'){hint.textContent=localized('Список доступен с 2000 года.','Saraksts pieejams no 2000. gada.');return}
+ if(cache.has(key)){items=cache.get(key);filter.hidden=false;listDay();return}
+ hint.textContent=localized('Загружаем календарь…','Ielādējam kalendāru…');
+ if(requested===key)return;
+ requested=key;pending=new AbortController();const current=pending;
+ try{
+  const response=await fetch('/api/saints?date='+key,{signal:current.signal});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(pending!==current)return;
+  if(data.date!==key||!data.entries?.length)throw Error();
+  cache.set(key,data.entries);if(cache.size>24)cache.delete(cache.keys().next().value);
+  items=data.entries;filter.hidden=false;listDay();
+ }catch{
+  if(pending!==current)return;
+  hint.textContent=localized('Список недоступен. Готовые открытки ниже по-прежнему работают.','Saraksts nav pieejams. Gatavās kartītes zemāk joprojām darbojas.');
+  const retry=create('button',localized('Повторить','Mēģināt vēlreiz'));retry.type='button';retry.onclick=fetchDay;names.replaceChildren(retry);
+ }finally{if(pending===current){requested='';pending=null}}
+}
+function updateDay(key){
+ if(displayed!==key){
+  pending?.abort();pending=null;requested='';displayed=key;filter.value='';filter.hidden=true;items=[];names.replaceChildren();hint.textContent='';
+ }
+ summary.textContent=localized('Святые и иконы · ','Svētie un ikonas · ')+dayLabel();
+ filter.placeholder=localized('Имя святого или название иконы','Vārds vai ikonas nosaukums krieviski');
+ filter.setAttribute('aria-label',filter.placeholder);
+ if(saints.open)fetchDay();
+}
+filter.oninput=listDay;saints.ontoggle=fetchDay;
+
 function drawEvents(){
  const ru=lang==='ru',today=C.dateKey(),value=date.value;
  const picked=/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>=date.min&&value<=date.max?value:today;
  const chosen=new Date(picked+'T12:00:00Z'),fmt=new Intl.DateTimeFormat(ru?'ru-RU':'lv-LV',{timeZone:'Europe/Riga',day:'numeric',month:'long'});
+ updateDay(picked);
  full.href='https://azbyka.ru/days/'+picked;
  events.replaceChildren();
  for(const event of C.upcoming(chosen,6)){
@@ -36,8 +111,8 @@ function sync(){
  if(next){cover.src=cardFor(next.id).thumb;homeText.textContent=(next.date===today?(ru?'Сегодня: ':'Šodien: '):(ru?'Ближайший: ':'Tuvākie svētki: '))+next[lang];}
  title.textContent=ru?'Православный календарь':'Pareizticīgo kalendārs';
  note.textContent=ru?'Основные памятные дни по старому церковному стилю. Даты показаны по гражданскому календарю.':'Galvenās piemiņas dienas pēc vecā baznīcas kalendāra. Datumi norādīti pēc civilā kalendāra.';
- label.textContent=ru?'Ближайшие праздники с даты:':'Tuvākie svētki no datuma:';
- full.textContent=ru?'Полный календарь и все святые на эту дату':'Pilns kalendārs un visi svētie šajā datumā';
+ label.textContent=ru?'Выберите дату':'Izvēlieties datumu';
+ full.textContent=ru?'Сверить дату на «Азбуке веры»':'Pārbaudīt datumu vietnē «Азбука веры»';
  custom.textContent=ru?'Открытка для другого святого':'Kartīte citam svētajam';
  panel.hidden=category!=='church'||view==='favorites';
  // Keep this category shareable and survive refresh without changing other routes.

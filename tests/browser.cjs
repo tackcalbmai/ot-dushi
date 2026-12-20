@@ -14,6 +14,7 @@ async function run(){
   await p.route('**/*',async r=>{
    const u=new URL(r.request().url());
    if(u.hostname!=='test.local')return r.abort();
+   if(u.pathname==='/api/saints')return r.fulfill({json:{date:u.searchParams.get('date'),entries:[{name:'Память святого'},{name:'Икона Божией Матери',marian:true}]}});
    if(u.pathname==='/api/studio')return r.fulfill({json:{generation:true,pilotOnly:true,availability:{available:true,remaining:10},access:true,checkout:false}});
    if(u.pathname==='/api/access')return r.fulfill({json:{configured:true,grants:[],code:'od_'+'a'.repeat(48),balance:10}});
    const file=path.resolve('.'+(u.pathname==='/'?'/index.html':u.pathname));
@@ -35,6 +36,24 @@ async function run(){
   await click('.home-browse');await check('cards');
   await p.selectOption('#topicChooser','church');await p.reload();
   assert.equal(await p.inputValue('#topicChooser'),'church');
+  await p.fill('#churchDate','2027-01-06');
+  await p.locator('#churchDate').blur();
+  await click('.saints summary');
+  await p.fill('.saints input','икона');
+  await click('.saints button');
+  await p.locator('.save-draft').waitFor();
+  assert.equal(await p.inputValue('#creativeBottom'),'Икона Божией Матери');
+  await click('#creativeClose');await p.waitForTimeout(150);
+  await p.evaluate(()=>{
+   const c=document.querySelector('#creativeCanvas').getContext('2d');
+   window.paintLines=[];
+   const paint=c.fillText;
+   c.fillText=function(text,...args){window.paintLines.push(text);return paint.call(this,text,...args)};
+  });
+  await click('.church-events button');
+  await p.locator('.save-draft').waitFor();
+  if(lang==='ru')assert.ok(await p.evaluate(()=>paintLines.includes('Сочельником!')||paintLines.some(line=>line.includes('Сочельником!'))));
+  await click('#creativeClose');await p.waitForTimeout(150);
   await click('#grid .card img');
   await p.locator('.save-draft').waitFor();
   await p.fill('#creativeTop','Kartīte · тест');
