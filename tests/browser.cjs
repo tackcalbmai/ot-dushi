@@ -81,6 +81,12 @@ async function run(){
    await dispatch('touchStart',initial);
    for(let i=1;i<=5;i++)await dispatch('touchMove',payload(start*(1+(ratio-1)*i/5)));
    assert.ok(await p.locator('.text-scale-meter').isVisible(),'show percentage while scaling');
+   if(options.returnToStart){
+    const overlay=await p.locator('.text-overlay').boundingBox();
+    const large=await locator.boundingBox();
+    assert.ok(large.x>=overlay.x-1&&large.x+large.width<=overlay.x+overlay.width+1,'scaled title inside artwork');
+    await dispatch('touchMove',initial);
+   }
    await dispatch(options.abort?'touchCancel':'touchEnd',[]);
    await session.detach();
    assert.ok(!await p.locator('.text-popup').isVisible(),'no keyboard after pinch');
@@ -109,7 +115,7 @@ async function run(){
   }else{
    await top.press('Equal');assert.ok((await topScale())>1);
   }
-  const savedScale=await topScale();
+  let savedScale=await topScale();
   assert.ok(savedScale>1.05);
   console.log('PASS independent text sizing',width,savedScale);
   const origin=await centre(),a=await box(),b=await p.locator('.text-overlay').boundingBox();
@@ -131,6 +137,14 @@ async function run(){
   await p.locator('.text-hit[data-field=creativeBottom]').press('ArrowDown');
   assert.ok(await p.evaluate(()=>Object.hasOwn(ODText.snapshot(),'creativeBottom')));
   assert.equal(await topScale(),savedScale,'drag preserves scale');
+  if(width<600){
+   await pinch(top,2.4,{returnToStart:true});
+   const restored=await centre();
+   assert.ok(Math.abs(restored[0]-moved[0])<.01,'no drift after resizing at edge');
+   assert.ok(Math.abs((await topScale())-savedScale)<.01);
+   savedScale=await topScale();
+   console.log('PASS edge pinch and return',width);
+  }
   const [exported]=await Promise.all([p.waitForEvent('download'),click('#creativeSave')]);
   const data=fs.readFileSync(await exported.path()).toString('base64');
   const pixelsMatch=await p.evaluate(async bytes=>{

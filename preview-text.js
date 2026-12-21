@@ -134,8 +134,11 @@
  }
  function setScale(key,value){
   const r=bounds[key];
-  const scale=clamp(value,minScale,r.maxScale);
-  locations[key]={x:r.x,y:r.y,scale};
+  // Keep the intended centre. The renderer can temporarily nudge a large
+  // label away from the border without shifting every subsequent frame.
+  const anchor=locations[key]||r;
+  const scale=Math.min(r.maxScale,Math.max(minScale,value));
+  locations[key]={x:anchor.x,y:anchor.y,scale};
   meter.textContent=Math.round(scale*100)+'%';
   meter.hidden=false;
  }
