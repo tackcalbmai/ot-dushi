@@ -34,7 +34,8 @@ const parts=[{key:"creativeTop",value:a,header:true,font:headerFont,size:base*(r
 for(const p of parts){const height=p.rows.length*p.size*1.17;
  ctx.font=p.font;
  const centre=editor?.place(p.key,ctx,p.rows,x,top+height/2,bw,height,p.size);
- paint(ctx,p,centre?.x??x,centre?.y??(top+height/2),bw,religious&&!p.header&&ink==='#f9df92'?'#75450c':ink,integrated?(bright?'rgba(0,0,0,.30)':null):bright?'rgba(0,0,0,.68)':'rgba(255,255,255,.25)',religious&&!!p.header);top+=height+gap}return true};
+ ctx.save();editor?.transform(ctx,centre);
+ paint(ctx,p,centre?.x??x,centre?.y??(top+height/2),bw,religious&&!p.header&&ink==='#f9df92'?'#75450c':ink,integrated?(bright?'rgba(0,0,0,.30)':null):bright?'rgba(0,0,0,.68)':'rgba(255,255,255,.25)',religious&&!!p.header);ctx.restore();top+=height+gap}return true};
 const cached=new Map();
 window.collectionThumb=function(t,locale){const key=t.id+'|'+locale+'|'+(t.activeCategory||'')+'|'+t.variants[0][locale].top+'|'+t.variants[0][locale].bottom;if(cached.has(key))return cached.get(key);const p=(async()=>{if(t.kind!=='design')return t.thumb;const im=new Image();im.src=t.asset;await im.decode();const c=document.createElement('canvas');c.width=420;c.height=t.religious?280:t.format==='portrait'?525:t.format==='story'?747:t.format==='landscape'?236:420;const v=t.variants[0][locale];drawCollection(c,im,t,v.top,v.bottom,'',t.color);return c.toDataURL('image/webp',.9)})();cached.set(key,p);if(cached.size>100)cached.delete(cached.keys().next().value);p.catch(()=>cached.delete(key));return p};
 })();

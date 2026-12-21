@@ -70,6 +70,48 @@ async function run(){
   assert.equal(await p.inputValue('#creativeTop'),'No sirds');
   await top.click();await p.fill('.text-inline','Cancel');await click('.text-cancel');
   assert.equal(await p.inputValue('#creativeTop'),'No sirds');
+  const pinch=async(locator,ratio,options={})=>{
+   const rect=await locator.boundingBox(),cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
+   const session=await p.context().newCDPSession(p);
+   const payload=(r)=>[1,2].map(id=>({id,x:cx+(id===1?-1:1)*r,y:cy}));
+   const dispatch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+   const start=options.wide?Math.min(rect.width/2+6,cx-3,width-cx-3):Math.min(16,rect.width*.26);
+   const initial=payload(start);
+   await dispatch('touchStart',[initial[0]]);
+   await dispatch('touchStart',initial);
+   for(let i=1;i<=5;i++)await dispatch('touchMove',payload(start*(1+(ratio-1)*i/5)));
+   assert.ok(await p.locator('.text-scale-meter').isVisible(),'show percentage while scaling');
+   await dispatch(options.abort?'touchCancel':'touchEnd',[]);
+   await session.detach();
+   assert.ok(!await p.locator('.text-popup').isVisible(),'no keyboard after pinch');
+   assert.ok(!await p.locator('.text-scale-meter').isVisible(),'hide meter on release');
+   assert.equal(await p.evaluate(()=>visualViewport.scale),1);
+  };
+  const topScale=()=>p.evaluate(()=>ODText.snapshot().creativeTop?.scale||1);
+  const lower=p.locator('.text-hit[data-field="creativeBottom"]');
+  const originalBox=await box(),lowerBox=await lower.boundingBox();
+  if(width<600){
+   await pinch(top,1.35);
+   assert.ok((await box()).width>originalBox.width*1.2,'spread enlarges title');
+   assert.ok(Math.abs((await topScale())-1.35)<.07);
+   const after=await lower.boundingBox();
+   assert.ok(Math.abs(after.y-lowerBox.y)<1&&Math.abs(after.width-lowerBox.width)<1,'other text unchanged');
+   await pinch(top,.65);
+   assert.ok((await box()).width<originalBox.width*.96,'pinch shrinks title');
+   const prior=await topScale();
+   await pinch(top,1.35,{abort:true});
+   assert.equal(await topScale(),prior,'cancel restores size');
+   await pinch(top,.8,{wide:true});
+   assert.ok((await topScale())<prior*.92,'two touches straddling text');
+   await click('.text-reset');
+   assert.ok(Math.abs((await box()).width-originalBox.width)<1,'reset size');
+   await pinch(top,1.2);
+  }else{
+   await top.press('Equal');assert.ok((await topScale())>1);
+  }
+  const savedScale=await topScale();
+  assert.ok(savedScale>1.05);
+  console.log('PASS independent text sizing',width,savedScale);
   const origin=await centre(),a=await box(),b=await p.locator('.text-overlay').boundingBox();
   const x=a.x+a.width/2,y=a.y+a.height/2;
   const destination=x-b.width*.33;
@@ -88,6 +130,7 @@ async function run(){
   assert.equal(await p.locator('.text-popup').isVisible(),false);
   await p.locator('.text-hit[data-field=creativeBottom]').press('ArrowDown');
   assert.ok(await p.evaluate(()=>Object.hasOwn(ODText.snapshot(),'creativeBottom')));
+  assert.equal(await topScale(),savedScale,'drag preserves scale');
   const [exported]=await Promise.all([p.waitForEvent('download'),click('#creativeSave')]);
   const data=fs.readFileSync(await exported.path()).toString('base64');
   const pixelsMatch=await p.evaluate(async bytes=>{
@@ -110,6 +153,7 @@ async function run(){
   assert.match(fs.readFileSync(await download.path(),'utf8'),/RRULE:FREQ=YEARLY/);
   await click('.saved-open');await p.locator('.save-draft').waitFor();
   assert.equal(await p.inputValue('#creativeTop'),'Kartīte · тест');
+  assert.equal(await topScale(),savedScale,'draft preserves scale');
   assert.ok(Math.abs((await centre())[0]-moved[0])<.035,'draft position');
   await click('#creativeClose');await p.waitForTimeout(150);
     await click('#tab-design');
@@ -128,7 +172,13 @@ async function run(){
   await click('#tab-memes');
   await p.setInputFiles('#ownPhoto','brand/letter.webp');
   await click('.text-add');await p.fill('.text-inline','Foto');await click('.text-done');
-  await top.waitFor();await top.press('ArrowDown');
+  await top.waitFor();
+  assert.equal(await topScale(),1,'new photo has no previous scale');
+  if(width<600){
+   const initial=await box();await pinch(top,1.5);
+   assert.ok((await box()).width>initial.width*1.22,'photo scale');
+  }
+  await top.press('ArrowDown');
   await click('#editor-tab-style');
   await p.selectOption('#creativeLayout','overlay');
   await top.click();await p.fill('.text-inline','Meme');await click('.text-done');

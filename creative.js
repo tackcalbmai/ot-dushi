@@ -13,11 +13,14 @@ function block(key,text,y,align,areaHeight){if(!text.trim())return;const size=Nu
  const x=canvas.width*(mode==='design'?(template?.textX||.5):.5),width=canvas.width*(template?.textWidth||.72);
  const mid=start+(lines.length-1)*lh/2;
  const center=window.ODText?.place(key,ctx,lines,x,mid,width,lines.length*lh,f)||{x,y:mid};
+ ctx.save();window.ODText?.transform(ctx,center);
  start=center.y-(lines.length-1)*lh/2;
  for(const line of lines){
   if(mode==='overlay')ctx.strokeText(line,center.x,start,width);
   ctx.fillText(line,center.x,start,width);start+=lh;
- }}
+ }
+ ctx.restore();
+}
 let exportEdge=0;
 function draw(){
  if(!image)return;

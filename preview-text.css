@@ -35,3 +35,16 @@
  #creativeDialog:has(.typing-on-card) :is(.editor-tabs,.editor-controls){visibility:hidden}
  .text-tools .text-help{display:none}
 }
+/* Only the preview claims two-finger gestures. Keep page zoom elsewhere. */
+#creativeDialog .editor-canvas-wrap{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#creativeDialog .text-inline{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+.text-scale-meter{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);pointer-events:none;background:#40192ee8;color:#fff;border-radius:22px;padding:6px 13px;font-size:.9rem;font-weight:650;font-variant-numeric:tabular-nums;box-shadow:0 2px 9px #24112326}
+.text-tools{flex-wrap:nowrap}
+.text-help{font-size:.8rem}
+#creativeDialog .text-tools button{flex-shrink:0}
+@media(max-width:700px){
+ .text-tools{height:48px}
+ #creativeDialog .text-tools .text-reset{max-width:62%;padding-inline:7px;white-space:normal}
+ .text-help{font-size:.76rem}
+}
+@media(max-height:500px){.text-tools{height:auto}}
