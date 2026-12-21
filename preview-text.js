@@ -8,8 +8,24 @@
  const t=(ru,lv)=>lang==='ru'?ru:lv;
  const make=(tag,cls,parent)=>{const n=document.createElement(tag);n.className=cls;if(tag==='button')n.type='button';parent.append(n);return n};
  const overlay=make('div','text-overlay',stage);
+ const guide=make('span','text-angle-guide',overlay);guide.hidden=true;
  const meter=make('span','text-scale-meter',stage);meter.hidden=true;
  const minScale=.35,maxScale=3;
+ const rad=Math.PI/180;
+ const normalize=a=>180-((180-a%360+360)%360);
+ const bearing=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)/rad;
+ function snap(g,raw){
+  const stop=Math.round(raw/45)*45;
+  // A wider release zone prevents jitter while fingers lift or resize.
+  const release=g.stop===normalize(stop)?7:4;
+  g.stop=Math.abs(raw-stop)<=release?normalize(stop):null;
+  return g.stop??normalize(raw);
+ }
+ function rotated(w,h,angle){
+  const c=Math.abs(Math.cos(angle*rad)),s=Math.abs(Math.sin(angle*rad));
+  return {w:w*c+h*s,h:w*s+h*c};
+ }
+ const fitScale=(box,aspect)=>Math.min(maxScale,.976/box.w,.98*aspect/box.h);
  let meterTimer;
  const controls=make('div','text-tools',stage.parentElement);
  const help=make('span','text-help',controls),add=make('button','text-add',controls),reset=make('button','text-reset',controls);
@@ -20,9 +36,9 @@
  const clamp=(n,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,n));
  const available=()=>fields.findIndex((f,i)=>!f.value.trim()&&(i<2||$('creativeLayout').value==='design'));
  function sync(){
-  help.textContent=t('Нажмите для правки. Двигайте одним пальцем, меняйте размер двумя.','Pieskarieties, lai labotu. Ar vienu pirkstu velciet, ar diviem mainiet izmēru.');
+  help.textContent=t('Касание — правка. Двумя пальцами поворачивайте и меняйте размер.','Pieskarieties, lai labotu. Ar diviem pirkstiem pagrieziet un mainiet izmēru.');
   add.textContent=t('+ Текст','+ Teksts');
-  reset.textContent=t('Сбросить размер и позицию','Atiestatīt izmēru un vietu');
+  reset.textContent=t('Сбросить размер, угол и позицию','Atiestatīt teksta novietojumu');
   cancel.textContent=t('Отмена','Atcelt');done.textContent=t('Готово','Gatavs');
   controls.hidden=!ready;add.hidden=available()<0;reset.hidden=!Object.keys(locations).length;
   help.hidden=!Object.keys(bounds).length;
@@ -36,16 +52,20 @@
   const point=locations[key];
   // Fit once at the normal size. Scaling the resulting block preserves
   // its line breaks and does not reflow adjacent text in the same design.
-  const limit=Math.min(maxScale,w*.976/textWidth,h*.98/height);
+  // Compute the rotated envelope in a common unit (canvas widths).
+  const angle=point?.angle??0,tw=textWidth/w,th=height/w,aspect=h/w;
+  const box=rotated(tw,th,angle);
+  const limit=fitScale(box,aspect);
   const scale=Math.min(point?.scale??1,limit);
-  const dx=textWidth*scale/2+w*.012,dy=height*scale/2+h*.01;
+  const dx=box.w*w*scale/2+w*.012,dy=box.h*w*scale/2+h*.01;
   const cx=clamp(point?point.x*w:x,dx,w-dx),cy=clamp(point?point.y*h:y,dy,h-dy);
-  bounds[key]={x:cx/w,y:cy/h,w:textWidth*scale/w,h:height*scale/h,scale,maxScale:limit};
-  return {x:cx,y:cy,scale};
+  bounds[key]={x:cx/w,y:cy/h,w:box.w*scale,h:box.h*scale/aspect,tw,th,aspect,scale,angle};
+  return {x:cx,y:cy,scale,angle};
  }
  function transform(ctx,centre){
-  if(!centre||centre.scale===1)return;
+  if(!centre||centre.scale===1&&!centre.angle)return;
   ctx.translate(centre.x,centre.y);
+  if(centre.angle)ctx.rotate(centre.angle*rad);
   ctx.scale(centre.scale,centre.scale);
   ctx.translate(-centre.x,-centre.y);
  }
@@ -59,13 +79,19 @@
   if(!dialog.open||!ready)return;
   const g=geometry();if(!g.w||!g.h)return;
   Object.assign(overlay.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});
+  guide.hidden=true;
   for(const [key,b] of Object.entries(handles)){
    const r=bounds[key];b.hidden=!r;
    if(!r)continue;
    const field=$(key);
    b.setAttribute('aria-label',t('Изменить текст','Rediģēt tekstu')+' · '+field.value.slice(0,75));
-   const width=Math.min(g.w,Math.max(36,r.w*g.w+8)),height=Math.min(g.h,Math.max(28,r.h*g.h+3));
-   Object.assign(b.style,{left:clamp(r.x*g.w-width/2,0,g.w-width)+'px',top:clamp(r.y*g.h-height/2,0,g.h-height)+'px',width:width+'px',height:height+'px'});
+   const width=Math.max(36,r.tw*r.scale*g.w+8),height=Math.max(28,r.th*r.scale*g.w+3);
+   const x=r.x*g.w,y=r.y*g.h,transform='rotate('+r.angle+'deg)';
+   Object.assign(b.style,{left:(x-width/2)+'px',top:(y-height/2)+'px',width:width+'px',height:height+'px',transform});
+   if(gesture?.key===key&&gesture.points.size===2&&gesture.stop!=null){
+    guide.hidden=false;
+    Object.assign(guide.style,{left:x+'px',top:y+'px',width:2*Math.hypot(g.w,g.h)+'px',transform:'translate(-50%,-50%) '+transform});
+   }
   }
   if(editing){
    const {x,y}=editing,sw=stage.clientWidth,sh=stage.clientHeight;
@@ -132,15 +158,20 @@
   }
   return best;
  }
- function setScale(key,value){
+ function readout(scale,angle){
+  meter.textContent=Math.round(scale*100)+'%  ·  '+Math.round(angle)+'°';
+  meter.classList.toggle('snapped',angle%45===0);
+  meter.hidden=false;
+ }
+ function setPose(key,value,angle){
   const r=bounds[key];
   // Keep the intended centre. The renderer can temporarily nudge a large
   // label away from the border without shifting every subsequent frame.
   const anchor=locations[key]||r;
-  const scale=Math.min(r.maxScale,Math.max(minScale,value));
-  locations[key]={x:anchor.x,y:anchor.y,scale};
-  meter.textContent=Math.round(scale*100)+'%';
-  meter.hidden=false;
+  const limit=fitScale(rotated(r.tw,r.th,angle),r.aspect);
+  const scale=Math.min(limit,Math.max(minScale,value));
+  locations[key]={x:anchor.x,y:anchor.y,scale,angle};
+  readout(scale,angle);
  }
  function start(e){
   if(!ready||editing||e.button!==0||popup.contains(e.target))return;
@@ -163,8 +194,11 @@
    if(g.key){
     if(raf){cancelAnimationFrame(raf);raf=0;paint()}
     g.scale=bounds[g.key].scale;
+    g.angle=bounds[g.key].angle;
+    g.startBearing=bearing(first,p);
+    g.stop=g.angle%45===0?g.angle:null;
     handles[g.key].classList.add('moving');
-    meter.textContent=Math.round(g.scale*100)+'%';meter.hidden=false;
+    readout(g.scale,g.angle);layout();
    }
   }
   e.preventDefault();
@@ -176,7 +210,10 @@
   if(g.points.size===2){
    if(!g.key)return;
    const [a,b]=g.points.values();
-   setScale(g.key,g.scale*distance(a,b)/g.span);
+   const span=distance(a,b);
+   if(span<5)return;
+   const angle=snap(g,g.angle+bearing(a,b)-g.startBearing);
+   setPose(g.key,g.scale*span/g.span,angle);
    schedule();return;
   }
   if(g.pinched||distance(g.from,p)<5&&!g.moved)return;
@@ -194,7 +231,7 @@
   g.points.delete(e.pointerId);
   // A remaining finger after a pinch must not drag, tap or open the keyboard.
   if(!abort&&g.points.size)return;
-  gesture=null;meter.hidden=true;
+  gesture=null;meter.hidden=true;guide.hidden=true;
   if(g.key)handles[g.key].classList.remove('moving');
   if(abort)locations=g.before;
   if(raf){cancelAnimationFrame(raf);raf=0}
@@ -211,12 +248,16 @@
  const handles={};
  for(const key of labels){
   const b=handles[key]=make('button','text-hit',overlay);b.dataset.field=key;b.hidden=true;
-  b.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown + -');
+  b.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown + - [ ]');
   b.onclick=e=>{if(e.detail===0)edit(key)};
   b.onkeydown=e=>{
    if(!bounds[key]||e.ctrlKey||e.metaKey||e.altKey)return;
-   if(['+','=','-'].includes(e.key)){
-    e.preventDefault();setScale(key,bounds[key].scale*(e.key==='-'?1/1.1:1.1));
+   const turn=e.code==='BracketLeft'?-1:e.code==='BracketRight'?1:0;
+   if(turn||['+','=','-'].includes(e.key)){
+    e.preventDefault();
+    const {scale,angle}=bounds[key];
+    if(turn)setPose(key,scale,normalize(turn*45*(Math.floor(turn*angle/45)+1)));
+    else setPose(key,scale*(e.key==='-'?1/1.1:1.1),angle);
     paint();clearTimeout(meterTimer);meterTimer=setTimeout(()=>{if(!gesture)meter.hidden=true},850);return;
    }
    const vector={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -226,7 +267,7 @@
   };
  }
  function clear(){
-  clearTimeout(meterTimer);meter.hidden=true;
+  clearTimeout(meterTimer);meter.hidden=true;guide.hidden=true;
   closeEdit();if(raf)cancelAnimationFrame(raf);raf=0;gesture=null;
   locations={};bounds={};ready=false;controls.hidden=true;
   for(const b of Object.values(handles)){b.hidden=true;b.classList.remove('moving')}
@@ -250,7 +291,7 @@
    locations={};
    for(const key of labels){
     const p=values?.[key];
-    if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))locations[key]={x:clamp(p.x,0,1),y:clamp(p.y,0,1),scale:Number.isFinite(p.scale)?clamp(p.scale,minScale,maxScale):1};
+    if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))locations[key]={x:clamp(p.x,0,1),y:clamp(p.y,0,1),scale:Number.isFinite(p.scale)?clamp(p.scale,minScale,maxScale):1,angle:Number.isFinite(p.angle)?normalize(p.angle):0};
    }
   }
  };

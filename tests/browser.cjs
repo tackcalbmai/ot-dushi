@@ -73,14 +73,26 @@ async function run(){
   const pinch=async(locator,ratio,options={})=>{
    const rect=await locator.boundingBox(),cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
    const session=await p.context().newCDPSession(p);
-   const payload=(r)=>[1,2].map(id=>({id,x:cx+(id===1?-1:1)*r,y:cy}));
+   const payload=(r,deg=0)=>[1,2].map(id=>{
+    const offset=id===1?-r:r,angle=deg*Math.PI/180;
+    return {id,x:cx+offset*Math.cos(angle),y:cy+offset*Math.sin(angle)};
+   });
    const dispatch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
    const start=options.wide?Math.min(rect.width/2+6,cx-3,width-cx-3):Math.min(16,rect.width*.26);
    const initial=payload(start);
    await dispatch('touchStart',[initial[0]]);
    await dispatch('touchStart',initial);
-   for(let i=1;i<=5;i++)await dispatch('touchMove',payload(start*(1+(ratio-1)*i/5)));
+   for(let i=1;i<=5;i++)await dispatch('touchMove',payload(start*(1+(ratio-1)*i/5),(options.turn||0)*i/5));
    assert.ok(await p.locator('.text-scale-meter').isVisible(),'show percentage while scaling');
+   if(options.expected!==undefined){
+    const target=options.expected;
+    await p.waitForFunction(deg=>Math.abs(ODText.snapshot().creativeTop.angle-deg)<.1,target);
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    assert.ok((await p.locator('.text-scale-meter').textContent()).includes(target+'°'),'live angle');
+    assert.equal(await p.locator('.text-angle-guide').evaluate(el=>!el.hidden),target%45===0,'snap guide');
+    const hitAngle=await locator.evaluate(el=>parseFloat(el.style.transform.slice(7)));
+    assert.ok(Math.abs(hitAngle-target)<.1,'rotated touch area');
+   }
    if(options.returnToStart){
     const overlay=await p.locator('.text-overlay').boundingBox();
     const large=await locator.boundingBox();
@@ -91,12 +103,26 @@ async function run(){
    await session.detach();
    assert.ok(!await p.locator('.text-popup').isVisible(),'no keyboard after pinch');
    assert.ok(!await p.locator('.text-scale-meter').isVisible(),'hide meter on release');
+   assert.ok(await p.locator('.text-angle-guide').evaluate(el=>el.hidden),'guide hidden after gesture');
    assert.equal(await p.evaluate(()=>visualViewport.scale),1);
   };
   const topScale=()=>p.evaluate(()=>ODText.snapshot().creativeTop?.scale||1);
+  const topAngle=()=>p.evaluate(()=>ODText.snapshot().creativeTop?.angle??0);
   const lower=p.locator('.text-hit[data-field="creativeBottom"]');
   const originalBox=await box(),lowerBox=await lower.boundingBox();
   if(width<600){
+   await pinch(top,1.15,{turn:43,expected:45});
+   assert.ok(Math.abs((await topScale())-1.15)<.02,'scale while rotating');
+   for(const expected of [90,135,180,-135,-90,-45,0]){
+    await pinch(top,1,{turn:47,expected});
+    assert.equal(await topAngle(),expected);
+   }
+   await pinch(top,1,{turn:-23,expected:-23});
+   await pinch(top,1,{turn:-20,expected:-45,abort:true});
+   assert.ok(Math.abs((await topAngle())+23)<.1,'cancel restores free angle');
+   assert.equal(await p.evaluate(()=>ODText.snapshot().creativeBottom?.angle??0),0);
+   await click('.text-reset');assert.equal(await topAngle(),0);
+   console.log('PASS all eight rotation stops, free rotation, scale and cancel',width);
    await pinch(top,1.35);
    assert.ok((await box()).width>originalBox.width*1.2,'spread enlarges title');
    assert.ok(Math.abs((await topScale())-1.35)<.07);
@@ -114,6 +140,8 @@ async function run(){
    await pinch(top,1.2);
   }else{
    await top.press('Equal');assert.ok((await topScale())>1);
+   await top.press('BracketLeft');assert.equal(await topAngle(),-45);
+   await top.press('BracketRight');assert.equal(await topAngle(),0);
   }
   let savedScale=await topScale();
   assert.ok(savedScale>1.05);
@@ -145,6 +173,13 @@ async function run(){
    savedScale=await topScale();
    console.log('PASS edge pinch and return',width);
   }
+  const beforeTurn=await p.evaluate(()=>$('creativeCanvas').toDataURL());
+  if(width<600)await pinch(top,1,{turn:46,expected:45});
+  else await top.press('BracketRight');
+  assert.equal(await topAngle(),45);
+  savedScale=await topScale();
+  assert.notEqual(await p.evaluate(()=>$('creativeCanvas').toDataURL()),beforeTurn,'angle changes artwork pixels');
+  const turned=await centre();
   const [exported]=await Promise.all([p.waitForEvent('download'),click('#creativeSave')]);
   const data=fs.readFileSync(await exported.path()).toString('base64');
   const pixelsMatch=await p.evaluate(async bytes=>{
@@ -168,7 +203,8 @@ async function run(){
   await click('.saved-open');await p.locator('.save-draft').waitFor();
   assert.equal(await p.inputValue('#creativeTop'),'Kartīte · тест');
   assert.equal(await topScale(),savedScale,'draft preserves scale');
-  assert.ok(Math.abs((await centre())[0]-moved[0])<.035,'draft position');
+  assert.equal(await topAngle(),45,'draft preserves rotation');
+  assert.ok(Math.abs((await centre())[0]-turned[0])<.035,'draft position');
   await click('#creativeClose');await p.waitForTimeout(150);
     await click('#tab-design');
   await click('#professionalGrid .template-tile');
@@ -191,6 +227,8 @@ async function run(){
   if(width<600){
    const initial=await box();await pinch(top,1.5);
    assert.ok((await box()).width>initial.width*1.22,'photo scale');
+   await pinch(top,1,{turn:-88,expected:-90});
+   assert.ok((await box()).height>(await box()).width,'vertical photo text');
   }
   await top.press('ArrowDown');
   await click('#editor-tab-style');

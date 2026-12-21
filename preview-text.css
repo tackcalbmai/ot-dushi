@@ -48,3 +48,6 @@
  .text-help{font-size:.76rem}
 }
 @media(max-height:500px){.text-tools{height:auto}}
+.text-angle-guide{position:absolute;height:0;border-top:1.5px dashed #fff;filter:drop-shadow(0 1px 1px #411326);opacity:.86;pointer-events:none}
+.text-scale-meter{white-space:nowrap;font-variant-numeric:tabular-nums}
+.text-scale-meter.snapped{background:#11584f;color:white;box-shadow:0 0 0 1px #fffd,0 2px 9px #24112326}
