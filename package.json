@@ -7,13 +7,18 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "1.0.2",
-    "@vercel/functions": "3.12.2"
+    "@vercel/functions": "3.12.2",
+    "@simplewebauthn/server": "^13.2.2",
+    "@simplewebauthn/browser": "^13.2.2",
+    "@neondatabase/auth": "0.7.1-beta",
+    "esbuild": "^0.27.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.14",
     "playwright-core": "1.56.1"
   },
   "scripts": {
-    "test": "node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/profile.cjs && node tests/browser.cjs"
+    "test": "npm run build && node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/profile.cjs && node tests/browser.cjs",
+    "build": "esbuild web/identity.mjs --bundle --platform=browser --target=es2022 --minify --outfile=identity-sdk.js"
   }
 }
