@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": null,
+  "buildCommand": "npm run build",
   "outputDirectory": ".",
   "headers": [
     {
@@ -28,7 +28,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.imgflip.com; connect-src 'self' data: blob: https://api.imgflip.com https://i.imgflip.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.imgflip.com; connect-src https://ep-dry-base-bh704zzq.neonauth.c-10.eu-central-1.aws.neon.tech 'self' data: blob: https://api.imgflip.com https://i.imgflip.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     }
@@ -266,4 +266,3 @@
     }
   }
 }
-

@@ -16,7 +16,7 @@ async function handler(req,res){
  if(!body||!['auto','ru','lv','en'].includes(body.language))return res.status(400).json({error:'invalid_audio'});
  const audio=parseAudio(body.audio);if(!audio)return res.status(400).json({error:'invalid_audio'});
  try{
-  const a=await access.reserveVoice(req.headers['x-od-pilot'],audio.seconds);
+  const a=await access.reserveVoice(await require('../lib/identity').studio(req),audio.seconds);
   if(!a.allowed)return res.status(a.error==='pilot_code'?401:a.error==='voice_limit'?429:503).json({error:a.error||'voice_unavailable'});
   const data=new FormData();data.append('file',new Blob([audio.buffer],{type:'audio/wav'}),'dictation.wav');data.append('model','gpt-4o-mini-transcribe');if(body.language!=='auto')data.append('language',body.language);data.append('response_format','json');
   const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY},body:data,signal:AbortSignal.timeout(25000)});

@@ -21,7 +21,7 @@ async function run(){
     if(b.action==='send')return r.fulfill({json:{sent:true}});
     if(b.action==='verify'){
      if(b.code!=='123456')return r.fulfill({status:400,json:{error:'code'}});
-     profile={email:profileMail,id:'mock-id'};
+     profile={email:profileMail,id:'00000000-1111-4333-8444-555555555555'};
     }
     if(b.action==='favorite')cloud=b.save?[...new Set([...cloud,...b.cards])]:cloud.filter(id=>!b.cards.includes(id));
     if(b.action==='signout')profile=null;
@@ -269,6 +269,9 @@ async function run(){
   await click('#grid .ready-actions button[aria-pressed]');
   await click('#tab-account');await check('account');
   const signIn=async()=>{
+   await p.locator('#nsGoogle').waitFor();
+   await click('#nsMethod');await p.locator('#nsPassword').waitFor();
+   await click('#nsMethod');
    await p.fill('#identityEmail',profileMail);await click('#identitySubmit');
    await p.fill('#identityCode','000000');await click('#identitySubmit');
    await p.locator('#identityStatus:not(:empty)').waitFor();

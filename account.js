@@ -76,6 +76,14 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
  recentHead.append(recentTitle,clear);
  library.append(libraryTitle,saved,recentHead,list,empty,browse,message);
  const accessBody = make('div','account-access-controls');
+ const mode = button(()=>{
+  if(busy||!window.ODProfile?.id)return;
+  const input=$('pilotCode'),useProfile=!input.value.startsWith('profile:');
+  input.value=useProfile?'profile:'+window.ODProfile.id:'';
+  input.dispatchEvent(new Event('input'));
+  if(useProfile)$('checkAccess').click();else input.focus();
+  sync(true);
+ },'account-leave');
  const studioLink = button(() => go('studio'),'account-to-studio');
  const leave = button(() => {
   if (busy) return;
@@ -84,7 +92,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
   setGenerationStatus(()=>t().left);
   $('pilotCode').focus();
  },'account-leave');
- right.append(accessTitle,accessNote,accessBody,studioLink,leave);
+ right.append(accessTitle,accessNote,accessBody,studioLink,mode,leave);
  layout.append(library,right);
  pane.append(hero,layout);
  const auth = ['pilotCodeLabel','pilotCode','checkAccess','wallet','restoreAIResult','archiveOpen',
@@ -155,7 +163,11 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
   studioLink.textContent = labels.create;
   studioLink.hidden = !status.generation;
   leave.textContent = labels.leave;
-  leave.hidden = !verifiedCode;
+  const linked=$('pilotCode').value.startsWith('profile:');
+  mode.hidden=!window.ODProfile?.id;mode.disabled=busy;
+  mode.textContent=lang==='ru'?(linked?'Использовать отдельный код':'Вернуться к балансу профиля'):(linked?'Izmantot atsevišķu kodu':'Atgriezties pie profila atlikuma');
+  if(linked)accessNote.textContent=lang==='ru'?'Баланс, покупки и архив привязаны к вашему профилю.':'Atlikums, pirkumi un arhīvs ir saistīti ar jūsu profilu.';
+  leave.hidden = !verifiedCode||linked;
   leave.disabled = busy || $('checkAccess').disabled;
  }
  window.addEventListener('storage',event => {

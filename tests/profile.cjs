@@ -5,15 +5,17 @@ const fs=require('node:fs');
 const {PGlite}=require('@electric-sql/pglite');
 (async()=>{
  const db=new PGlite();
- await db.exec('create schema neon_auth; create table neon_auth."user"(id uuid primary key)');
+ await db.exec('create schema neon_auth; create table neon_auth."user"(id uuid primary key,email text,"emailVerified" boolean default true,banned boolean default false); create table public.od_access_grants(id uuid primary key default gen_random_uuid(), label text,balance int,expires_at timestamptz,code_hash text unique); create table neon_auth.session("userId" uuid,token text,"expiresAt" timestamptz,"createdAt" timestamptz,"impersonatedBy" text)');
  const schema=fs.readFileSync('database/profiles.sql','utf8');
  await db.exec(schema);await db.exec(schema);
+ await db.exec(fs.readFileSync('database/identity.sql','utf8'));
  const id=randomUUID(),other=randomUUID();
- await db.query('insert into neon_auth."user" values ($1),($2)',[id,other]);
+ await db.query('insert into neon_auth."user"(id) values ($1),($2)',[id,other]);
  const driver=require.resolve('@neondatabase/serverless');
  require.cache[driver]={exports:{neon:()=>({query:async(sql,args)=>(await db.query(sql,args)).rows})}};
  const handler=require('../api/profile');
  const origin='https://ot-dushi-two.vercel.app',email='fixture@example.invalid';
+ await db.query('update neon_auth."user" set email=$1 where id=$2',[email,id]);
  const token='__Secure-neon-auth.session_token=mock-signed-value';
  let active=false,verified=true;
  global.fetch=async (url,options)=>{
@@ -24,6 +26,9 @@ const {PGlite}=require('@electric-sql/pglite');
   switch(path){
    case 'email-otp/send-verification-otp':
     assert.deepEqual(body,{email,type:'sign-in'});return send({success:true});
+   case 'sign-in/email':return body.password==='test long password'?send({user,token:'never-expose'}):send({},401);
+   case 'email-otp/request-password-reset':
+   case 'email-otp/reset-password':return send({success:true});
    case 'sign-in/email-otp':
     if(body.otp!=='123456')return send({code:'INVALID_OTP'},400);
     active=true;return send({user,token:'never-expose' },200,{'set-cookie':token+'; Secure; HttpOnly; Path=/'});
@@ -66,6 +71,38 @@ const {PGlite}=require('@electric-sql/pglite');
  assert.deepEqual((await call({...toggle,save:false})).cards,[]);
  await call({action:'signout'});assert.equal(cookie,'__Host-nosirds=');
  cookie=old;await call(toggle,401);
+ const auth=require('../lib/identity');
+ await call({action:'password',email,password:'bad'},400);
+ await call({action:'password',email,password:'test long password'});
+ await call({action:'enrollOptions'},401);
+ const one=cookie;
+ const headers={cookie,origin,'x-od-pilot':'profile:'+id};
+ assert.equal(await auth.studio({headers:{...headers,'x-od-pilot':'profile:'+other}}),null);
+ assert.equal(await auth.studio({headers:{...headers,origin:'https://wrong.invalid'}}),null);
+ const wallet=await auth.studio({headers});
+ assert.equal(wallet.profileHash.length,64);
+ await db.query('update public.od_access_grants set balance=123 where code_hash=$1',[wallet.profileHash]);
+ await call({action:'verify',email,code:'123456'});
+ const {options,request}=await call({action:'enrollOptions'});
+ assert.equal(options.authenticatorSelection.userVerification,'required');
+ await call({action:'enrollFinish',request,response:{id:'invalid'}},401);
+ await call({action:'enrollFinish',request,response:{id:'invalid'}},401);
+ const second=await auth.studio({headers:{...headers,cookie}});
+ assert.deepEqual(wallet,second);
+ assert.equal((await db.query('select balance from public.od_access_grants')).rows[0].balance,123);
+ process.env.OD_ADMIN_EMAIL=email;
+ assert.equal(await auth.admin({headers:{...headers,cookie}}),false);
+ await db.query("update public.od_sessions set method='passkey' where uid=$1",[id]);
+ assert.equal(await auth.admin({headers:{...headers,cookie}}),true);
+ process.env.OD_ADMIN_EMAIL='other@example.invalid';
+ assert.equal(await auth.admin({headers:{...headers,cookie}}),false);
+ await call({action:'signoutAll'});cookie=one;assert.equal((await call()).user,null);
+ await db.query("insert into neon_auth.session values($1,$2,now()+interval '10 minutes',now(),null)",[id,'mock-provider-session']);
+ assert.equal((await call({action:'social',proof:'mock-provider-session'})).user.id,id);
+ await call({action:'social',proof:'mock-provider-session'},429);
+ await call({action:'resetSend',email});await call({action:'resetFinish',email,password:'new test password',code:'123456'});
+ assert.equal((await call()).user,null);
+ console.log('PASS profile wallet restoration, passkey options, replay, admin gate, social exchange, password reset and global logout');
  await db.close();
  console.log('PASS profile API, PostgreSQL, limits, origin, private cookie, isolation and logout (mock OTP)');
 })().catch(err=>{console.error(err);process.exitCode=1});

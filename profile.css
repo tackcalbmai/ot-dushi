@@ -21,3 +21,16 @@
 #tab-account.signed-in:after{content:'';position:absolute;right:2px;bottom:2px;width:10px;height:10px;background:#26745c;border:2px solid white;border-radius:50%}
 @media(max-width:850px){.identity{grid-template-columns:minmax(0,1fr)}.identity .identity-actions{justify-content:flex-start}}
 @media(max-width:570px){.identity-fields{display:grid;grid-template-columns:minmax(0,1fr)}.identity .identity-actions button{width:100%}.identity-links{justify-content:space-between}.identity .identity-intro h2{font-size:1.14rem}}
+
+.identity-providers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:5px}
+.identity-providers button{flex:1 1 134px;min-height:46px;background:#fff;color:var(--ink);border:1px solid #d6bdc2}
+#nsApple{background:#21191b;color:white}
+.identity-security{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.identity-security summary{cursor:pointer;color:var(--accent);font-weight:650}
+.identity-security>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.identity-security button{font-size:.92rem;white-space:normal}
+#nsPassword{margin-top:8px}
+.identity .identity-links{row-gap:0}
+.identity-links button{white-space:normal;text-align:start}
+.identity button:disabled{opacity:.62}
+@media(max-width:570px){.identity-security button,.identity-security>div>div{width:100%}.identity-providers button{font-size:.93rem;flex-basis:110px}}
