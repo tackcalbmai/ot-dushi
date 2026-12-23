@@ -1,7 +1,7 @@
 window.createAccountView = function ({ icon, make, go, reducedMotion }) {
  const copy = {
   ru: {
-   title:'Мой кабинет',library:'Мои открытки',device:'Избранное и недавние открытки сохраняются в этом браузере.',
+   title:'Мой кабинет',library:'Мои открытки',device:'Ваши открытки, важные даты и доступ к AI-студии.',
    saved:'Избранное',recent:'Недавно открывали',empty:'Здесь появятся открытки, которые вы открывали в редакторе.',
    clear:'Очистить список',cleared:'Список очищен',browse:'Выбрать открытку',access:'Доступ к AI',
    checking:'Проверяем доступ…',offline:'Сервис доступа сейчас недоступен.',preview:'В этой сборке доступен редактор готовых открыток. AI отключён.',
@@ -10,7 +10,7 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
    create:'Открыть AI-студию',unavailable:'Создание открыток с AI временно недоступно. Архив и баланс доступны по коду.'
   },
   lv: {
-   title:'Mans profils',library:'Manas kartītes',device:'Izlase un nesen atvērtās kartītes tiek saglabātas šajā pārlūkā.',
+   title:'Mans profils',library:'Manas kartītes',device:'Jūsu kartītes, svarīgie datumi un piekļuve MI studijai.',
    saved:'Izlase',recent:'Nesen atvērtās',empty:'Šeit būs kartītes, ko atvērāt redaktorā.',
    clear:'Notīrīt sarakstu',cleared:'Saraksts notīrīts',browse:'Izvēlēties kartīti',access:'MI piekļuve',
    checking:'Pārbaudām piekļuvi…',offline:'Piekļuves pakalpojums šobrīd nav pieejams.',preview:'Šajā versijā var izmantot gatavo kartīšu redaktoru. MI nav ieslēgts.',
@@ -20,7 +20,11 @@ window.createAccountView = function ({ icon, make, go, reducedMotion }) {
   }
  };
  const t = () => copy[lang];
- const key = 'od-recent-templates-v1';
+ let key = 'od-recent-templates-v1';
+ document.addEventListener('od:identity',e=>{
+  key='od-recent-templates-v1'+(e.detail?':'+e.detail:'');
+  recent=readRecent();shown='';message.textContent='';
+ });
  const known = new Map(VISUALS.map(card => [card.id,card]));
  const limit = 6;
  function readRecent() {

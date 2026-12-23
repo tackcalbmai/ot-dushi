@@ -62,7 +62,12 @@
  const read=(key)=>{try{const arr=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}};
  const write=(key,arr)=>{try{localStorage.setItem(key,JSON.stringify(arr));return true}catch{window.odNotice(tr('Не удалось сохранить на устройстве','Neizdevās saglabāt ierīcē'));return false}};
  const library=document.querySelector('#accountPanel .account-card');
- const draftKey='ns-drafts-1',eventKey='ns-dates-1';
+ let draftKey='ns-drafts-1',eventKey='ns-dates-1';
+ document.addEventListener('od:identity',e=>{
+  const suffix=e.detail?':'+e.detail:'';
+  draftKey='ns-drafts-1'+suffix;eventKey='ns-dates-1'+suffix;
+  form.reset();showDrafts();showEvents();
+ });
  const fields=['captionLanguage','captionPreset','creativeTop','creativeBottom','creativeDetails','creativeLayout','creativeFormat','creativeColor','creativeSize','creativeFont','creativePositionX','creativePositionY'];
  const draftTitle=make('h3'),draftList=make('div','draft-list'),draftNote=make('p','account-note');
  library.querySelector('.account-saved').after(draftTitle,draftList,draftNote);
@@ -146,7 +151,7 @@
    const u=new URL(location.href);if(u.searchParams.get('lang')!==lang){u.searchParams.set('lang',lang);history.replaceState(history.state,'',u)}
   }
  }
- window.addEventListener('storage',e=>{if(e.key===draftKey)showDrafts();if(e.key===eventKey)showEvents();if(e.key===favKey){favorites=new Set(read(favKey).filter(id=>VISUALS.some(v=>v.id===id)));render();document.dispatchEvent(new Event('od:favorites-changed'))}});
+ window.addEventListener('storage',e=>{if(e.key===draftKey)showDrafts();if(e.key===eventKey)showEvents();if(e.key===favKey&&!window.ODProfile?.signed){favorites=new Set(read(favKey).filter(id=>VISUALS.some(v=>v.id===id)));render();document.dispatchEvent(new Event('od:favorites-changed'))}});
  document.addEventListener('od:template-opened',ev=>{
   const card=VISUALS.find(c=>c.id===ev.detail);
   $('creativeDetailsLabel').textContent=card?.section==='design'?tr('Дата, время, место','Datums, laiks, vieta'):tr('Дополнительная строка','Papildu rinda');

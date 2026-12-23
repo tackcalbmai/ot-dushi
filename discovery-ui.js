@@ -28,7 +28,7 @@ function checkNameDay(){const date=D.dateKey();if(date!==displayedNameDay){displ
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNameDay()});window.addEventListener('focus',checkNameDay);setInterval(checkNameDay,60000);
 
 function renderMeme(){$('memeResults').replaceChildren();}
-function addFavorite(wrap,c){const b=el('button',favorites.has(c.id)?'♥':'♡');const update=()=>{b.textContent=favorites.has(c.id)?'♥':'♡';b.setAttribute('aria-label',favorites.has(c.id)?L().unfavorite:L().favorite);b.setAttribute('aria-pressed',String(favorites.has(c.id)))};update();b.onclick=()=>{if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}update();document.dispatchEvent(new Event('od:favorites-changed'));if(favorites.has(c.id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+function addFavorite(wrap,c){const b=el('button',favorites.has(c.id)?'♥':'♡');const update=()=>{b.textContent=favorites.has(c.id)?'♥':'♡';b.setAttribute('aria-label',favorites.has(c.id)?L().unfavorite:L().favorite);b.setAttribute('aria-pressed',String(favorites.has(c.id)))};update();b.onclick=()=>{if(window.ODProfile?.toggle(c.id))return;if(favorites.has(c.id))favorites.delete(c.id);else favorites.add(c.id);try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}update();document.dispatchEvent(new Event('od:favorites-changed'));if(favorites.has(c.id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  b.animate(
   [{scale:'0.92'},{scale:'1.11',offset:.65},{scale:'1'}],
   {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}

@@ -9,11 +9,24 @@ async function run(){
  for(const [width,lang] of [[390,'ru'],[320,'lv'],[820,'ru'],[1350,'lv']]){
   const p=await browser.newPage({viewport:{width,height:844},hasTouch:width<600,reducedMotion:'reduce'});
   const errors=[];
+  let profile=null,cloud=[];
+  const profileMail='test@example.invalid';
   p.setDefaultTimeout(7500);
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   await p.route('**/*',async r=>{
    const u=new URL(r.request().url());
    if(u.hostname!=='test.local')return r.abort();
+   if(u.pathname==='/api/profile'){
+    const b=r.request().postDataJSON()||{};
+    if(b.action==='send')return r.fulfill({json:{sent:true}});
+    if(b.action==='verify'){
+     if(b.code!=='123456')return r.fulfill({status:400,json:{error:'code'}});
+     profile={email:profileMail,id:'mock-id'};
+    }
+    if(b.action==='favorite')cloud=b.save?[...new Set([...cloud,...b.cards])]:cloud.filter(id=>!b.cards.includes(id));
+    if(b.action==='signout')profile=null;
+    return r.fulfill({json:{user:profile,cards:profile?cloud:[]}});
+   }
    if(u.pathname==='/api/saints')return r.fulfill({json:{date:u.searchParams.get('date'),entries:[{name:'Память святого'},{name:'Икона Божией Матери',marian:true}]}});
    if(u.pathname==='/api/studio')return r.fulfill({json:{generation:true,pilotOnly:true,availability:{available:true,remaining:10},access:true,checkout:false}});
    if(u.pathname==='/api/access')return r.fulfill({json:{configured:true,grants:[],code:'od_'+'a'.repeat(48),balance:10}});
@@ -253,6 +266,29 @@ async function run(){
   await click('.empty-saved button');await check('cards');
   const [png]=await Promise.all([p.waitForEvent('download'),click('#grid .ready-actions button.primary')]);
   assert.equal(fs.readFileSync(await png.path()).subarray(1,4).toString(),'PNG');
+  await click('#grid .ready-actions button[aria-pressed]');
+  await click('#tab-account');await check('account');
+  const signIn=async()=>{
+   await p.fill('#identityEmail',profileMail);await click('#identitySubmit');
+   await p.fill('#identityCode','000000');await click('#identitySubmit');
+   await p.locator('#identityStatus:not(:empty)').waitFor();
+   await p.fill('#identityCode','123456');await click('#identitySubmit');
+   await p.locator('#identityLeave').waitFor();
+   assert.equal(await p.textContent('#identityTitle'),profileMail);
+  };
+  await signIn();
+  assert.equal(await p.locator('.saved-open').count(),0);
+  assert.equal(await p.locator('.date-list .event-info').count(),0);
+  await click('#identityImport');await p.locator('#identityImport').waitFor({state:'hidden'});
+  assert.equal(cloud.length,1);
+  await p.reload();await p.locator('#identityLeave').waitFor();await check('account');
+  await click('.account-saved');await check('favorites');
+  await click('#grid .ready-actions button[aria-pressed]');await p.locator('.empty-saved').waitFor();
+  assert.equal(cloud.length,0);
+  await click('#tab-account');await click('#identityLeave');await p.locator('#identityEmail').waitFor();
+  await p.locator('.date-list .event-info').waitFor();await p.locator('.saved-open').waitFor();
+  assert.equal(await p.textContent('.account-saved strong'),'1');
+  console.log('PASS signup, OTP retry, import, reload, logout, guest data',width);
   await p.goto('https://test.local/admin-access.html');
   await click('#login');await click('#preset');assert.equal(await p.inputValue('#credits'),'10');
   await click('#create');await click('#useCode');await p.waitForURL('**/?lang=ru&view=studio');
