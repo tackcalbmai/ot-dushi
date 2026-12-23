@@ -10,7 +10,7 @@
     "@vercel/functions": "3.12.2",
     "@simplewebauthn/server": "^13.2.2",
     "@simplewebauthn/browser": "^13.2.2",
-    "@neondatabase/auth": "0.7.1-beta",
+    "@neondatabase/auth": "latest",
     "esbuild": "^0.27.0"
   },
   "devDependencies": {
@@ -19,6 +19,6 @@
   },
   "scripts": {
     "test": "npm run build && node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/profile.cjs && node tests/browser.cjs",
-    "build": "esbuild web/identity.mjs --bundle --platform=browser --target=es2022 --minify --outfile=identity-sdk.js"
+    "build": "npm ls --depth=0 && esbuild web/identity.mjs --bundle --platform=browser --target=es2022 --minify --outfile=identity-sdk.js"
   }
 }
