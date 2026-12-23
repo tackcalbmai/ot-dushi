@@ -103,6 +103,37 @@ const {PGlite}=require('@electric-sql/pglite');
  await call({action:'resetSend',email});await call({action:'resetFinish',email,password:'new test password',code:'123456'});
  assert.equal((await call()).user,null);
  console.log('PASS profile wallet restoration, passkey options, replay, admin gate, social exchange, password reset and global logout');
+ if(process.env.GITHUB_ACTIONS||process.env.CHROME_BIN){
+  // Local fixture at the production RP origin. Every network request is intercepted.
+  const browser=await require('playwright-core').chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome'});
+  try{
+   const page=await browser.newPage();
+   await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>WebAuthn test</title>'}));
+   await page.goto(origin);
+   await page.addScriptTag({path:'keys-sdk.js'});
+   const cdp=await page.context().newCDPSession(page);
+   await cdp.send('WebAuthn.enable');
+   await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+   await call({action:'verify',email,code:'123456'});
+   const start=await call({action:'enrollOptions'});
+   const response=await page.evaluate(optionsJSON=>identitySDK.startRegistration({optionsJSON}),start.options);
+   const enrolled=await call({action:'enrollFinish',request:start.request,response});
+   assert.equal(enrolled.user.keys.length,1);
+   await call({action:'signout'});
+   const challenge=await call({action:'keyOptions'});
+   const proof=await page.evaluate(optionsJSON=>identitySDK.startAuthentication({optionsJSON}),challenge.options);
+   const request={action:'keyFinish',request:challenge.request,response:proof};
+   const signed=await call(request);
+   assert.equal(signed.user.method,'passkey');
+   await call(request,401);
+   process.env.OD_ADMIN_EMAIL=email;
+   assert.equal(await auth.admin({headers:{...headers,cookie}}),true);
+   assert.deepEqual(await auth.studio({headers:{...headers,cookie}}),wallet);
+   await call({action:'removeKey',id:response.id,owner:id});
+   assert.equal((await call()).user,null);
+   console.log('PASS Chrome virtual authenticator registration, assertion, replay rejection, wallet, admin and removal');
+  }finally{await browser.close()}
+ }
  await db.close();
  console.log('PASS profile API, PostgreSQL, limits, origin, private cookie, isolation and logout (mock OTP)');
 })().catch(err=>{console.error(err);process.exitCode=1});
