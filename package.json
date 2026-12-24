@@ -18,7 +18,7 @@
     "playwright-core": "1.56.1"
   },
   "scripts": {
-    "test": "npm run build && node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/profile.cjs && node tests/browser.cjs",
+    "test": "npm run build && node tests/pilot-guard.cjs && node tests/commerce.cjs && node tests/voice.cjs && node tests/church-calendar.cjs && node tests/studio-state.cjs && node tests/profile.cjs && node tests/memes.cjs && node tests/browser.cjs",
     "build": "npm ls --depth=0 && esbuild web/identity.mjs --bundle --platform=browser --target=es2022 --minify --outfile=identity-sdk.js && esbuild web/keys.mjs --bundle --platform=browser --target=es2022 --minify --outfile=keys-sdk.js"
   }
 }

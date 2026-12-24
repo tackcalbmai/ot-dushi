@@ -52,5 +52,7 @@ window.openBitmapEditor=async src=>{
 };
 window.openRealMeme=async function(m){try{const r=await fetch(m.url,{mode:'cors'});if(!r.ok)throw Error();const blob=await r.blob();if(!/^image\/(png|jpeg|webp)$/.test(blob.type)||blob.size>8000000)throw Error();await openTemplate(null,new File([blob],'meme',{type:blob.type}));$('creativeLayout').value='overlay';draw();return true}catch{return false}};window.openCardEditor=async (card,name)=>{if($('preview').open)$('preview').close();const tpl=VISUALS.find(x=>x.id===card.id||x.id===card.template_id);if(!tpl)return;await openTemplate(card.activeCategory&&card.variants?{...tpl,variants:card.variants,activeCategory:card.activeCategory}:tpl);if(name){$('creativeTop').value=$('creativeTop').value+' '+name;draw()}};
 const oldDaily=renderDaily;renderDaily=function(){oldDaily();renderCreative()};const oldView=pickView;pickView=function(next){oldView(next);$('professionalPanel').hidden=next!=='design';$('animationPanel').hidden=view!=='catalog';$('creativeMemePanel').hidden=next!=='memes'};for(const k of ['catalog','memes','design','studio','favorites'])$('tab-'+k).onclick=()=>pickView(k);renderCreative();$('professionalPanel').hidden=view!=='design';$('animationPanel').hidden=view!=='catalog';$('creativeMemePanel').hidden=view!=='memes';render();
+window.openOriginalMeme=async function(m){await openTemplate({id:m.id,asset:m.url,kind:"meme",format:"square",layout:"overlay",variants:[m.caption],color:"#ffffff",textWidth:.90});return !$("creativeSave").disabled};
 })();
+
 

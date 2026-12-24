@@ -233,6 +233,25 @@ async function run(){
   await click('#animationGrid .card:not(.od-native-gif) .gif-text-edit');await top.waitFor();
   await click('#creativeClose');await p.waitForTimeout(150);
   await click('#tab-memes');
+  await p.fill('#memeSearch',lang==='ru'?'кот работа':'kakis darbs');
+  await p.locator('#templateGrid article[data-kind=original]').first().waitFor();
+  await click('#templateGrid article[data-kind=original] button.primary');
+  await p.waitForFunction(()=>!document.getElementById('creativeSave').disabled);
+  assert.ok(await p.inputValue('#creativeTop'),'original meme caption loaded');
+  const memeCanvas=await p.locator('#creativeCanvas').evaluate(c=>[c.width,c.height]);
+  assert.equal(memeCanvas[0],memeCanvas[1],'original meme square');
+  await click('#creativeClose');await p.waitForTimeout(150);
+  const memeDownload=p.waitForEvent('download');
+  await click('#templateGrid article[data-kind=original] .meme-actions button:nth-child(2)');
+  assert.match((await memeDownload).suggestedFilename(),/ns-meme-.*\.png$/);
+  await click('#memeReset');await p.selectOption('#memeRegion','LV');
+  await p.fill('#memeSearch','hokejs');
+  assert.ok(await p.locator('#templateGrid article[data-kind=original]').count()>0);
+  await click('#memeReset');await click('.meme-tabs button[data-kind=reference]');
+  await p.fill('#memeSearch','aizver muti');
+  assert.equal(await p.locator('#templateGrid article[data-kind=reference]').count(),1);
+  assert.match(await p.locator('#templateGrid article[data-kind=reference]').innerText(),/Aizver muti/i);
+  await click('#memeReset');await check('memes');
   await p.setInputFiles('#ownPhoto','brand/letter.webp');
   await click('.text-add');await p.fill('.text-inline','Foto');await click('.text-done');
   await top.waitFor();
@@ -302,3 +321,4 @@ async function run(){
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
+
