@@ -45,6 +45,9 @@ async function run(){
   }
   await p.goto('https://test.local/?lang='+lang);
   await check('home');
+  assert.ok(await p.evaluate(()=>[...document.styleSheets].some(s=>s.href?.includes('/open-ui-motion.css'))),'design stylesheet loaded');
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--od-surface').trim()),'#fffdfa');
+  assert.ok(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));
   await p.locator('.featured-letter img').evaluate(i=>i.decode());
   await click('.home-browse');await check('cards');
   await p.selectOption('#topicChooser','church');await p.reload();
