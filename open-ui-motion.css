@@ -1,0 +1,20 @@
+/* Open UI inspired motion; original implementation for No sirds.
+References: 1641945550 (selection), 1406669000 (busy feedback). */
+#filters button[aria-pressed="true"] { animation: od-filter-settle 260ms var(--ease, ease-out); }
+@keyframes od-filter-settle { from { transform: scale(.96); } to { transform: scale(1); } }
+#grid > .card { animation: od-card-arrive 280ms var(--ease, ease-out) both; }
+#grid > .card:nth-child(4n+2) { animation-delay: 25ms; }
+#grid > .card:nth-child(4n+3) { animation-delay: 50ms; }
+#grid > .card:nth-child(4n+4) { animation-delay: 75ms; }
+@keyframes od-card-arrive { from { opacity: .65; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+#studioPanel:has(#aiWaiting:not([hidden])) #studioButton:disabled {
+ background-image: linear-gradient(110deg, transparent 25%, #ffffff30 50%, transparent 75%);
+ background-size: 250% 100%;
+ animation: od-studio-busy 1.8s linear infinite;
+}
+@keyframes od-studio-busy { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+#preview[open] { animation: od-preview-arrive 240ms var(--ease, ease-out); }
+@keyframes od-preview-arrive { from { opacity: .7; scale: .985; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+ #filters button[aria-pressed="true"], #grid > .card, #studioPanel:has(#aiWaiting:not([hidden])) #studioButton:disabled, #preview[open] { animation: none !important; }
+}
