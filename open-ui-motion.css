@@ -49,3 +49,26 @@ body { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
  #filters button[aria-pressed=true], #studioPanel:has(#aiWaiting:not([hidden])) #studioButton:disabled, #preview[open], #creativeDialog[open] { animation: none !important; }
 }
+
+/* Accessible interaction feedback; no changes to layout or business state. */
+:where(button,a,input,select,textarea):focus-visible { outline: 2px solid #792440; outline-offset: 3px; }
+:where(button,a)[aria-disabled=true], button:disabled { cursor: not-allowed; }
+#filters button[aria-pressed=true] { border-color: #b77589; }
+#studioPanel .od-variant-gallery button[aria-pressed=true] { border-color: #792440; box-shadow: 0 0 0 1px #792440; }
+#studioPanel .od-variant-gallery button { transition: border-color 180ms, box-shadow 180ms; }
+#studioPanel .studio-examples summary { text-underline-offset: 3px; }
+#studioPanel .studio-examples[open] .ai-examples { animation: od-preview-arrive 180ms var(--od-motion); }
+.account-recent-item { transition: border-color 180ms, box-shadow 180ms; }
+#catalog > .tools :is(input,select), .od-section-search :is(input,select) { min-width: 0; }
+#readyStatus:empty { display: none; }
+#preview::backdrop, #creativeDialog::backdrop { background: #291820a8; }
+@media (hover:hover) and (pointer:fine) {
+ .account-recent-item:hover { border-color: #b77589; box-shadow: var(--od-shadow); }
+ #studioPanel .studio-examples summary:hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: reduce) {
+ #studioPanel .studio-examples[open] .ai-examples { animation: none !important; }
+}
+@media (forced-colors: active) {
+ #filters button[aria-pressed=true], #studioPanel .od-variant-gallery button[aria-pressed=true] { outline: 2px solid Highlight; }
+}
