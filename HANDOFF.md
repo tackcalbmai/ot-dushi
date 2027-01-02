@@ -168,3 +168,9 @@
 - Local worker first run: isolated agent/local-ui worktree, npm install exit 0, worker exit 0 in 198s with full npm test. Proposed banner change instead of keyboard focus; rejected and restored CSS. Next: restrict editable selectors to task scope and add targeted assertions. GitHub push requires browser authentication; no deployment.
 
 - Scoped worker: focus outline 2px to 3px only, full npm test exit 0 in 154s. Reviewed and cherry-picked. Next: queue and scheduled execution; production readiness not yet verified.
+
+
+## 02.01.2027 — сравнение версий для пользователя
+- Цель: дать две независимые версии интерфейса для наглядной оценки до/после. Vercel подтвердил READY для версии до редизайна `e6d1aed6` (https://ot-dushi-o0f7omcqf-vicxor-lev.vercel.app/) и текущего production `0ac378c4` (https://ot-dushi-r9gqgmham-vicxor-lev.vercel.app/), алиас https://ot-dushi-two.vercel.app/ на момент проверки указывал на последнюю сборку.
+- GitHub compare подтвердил 19 коммитов между этими версиями, 4 файла: HANDOFF.md, index.html, open-ui-motion.css, tests/browser.cjs. Изменения пользовательского интерфейса — CSS и подключение ресурса; бизнес-логика не менялась. Содержимое CSS прочитано. Визуальный просмотр двух версий в браузере в этом заходе не выполнялся; доступность исторической ссылки без входа не проверена.
+- Функциональный код и настройки production не изменялись. Следующий шаг: пользователь сравнивает версии; дальнейшую разработку оценивать по реально заметному визуальному или функциональному результату, отдельно от внутренней автоматизации. Не выдавать документационные коммиты за новые функции.
