@@ -18,10 +18,10 @@ export:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>'
 function icon(k){return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>'}
 const copy={
  ru:{
-  account:'Мой кабинет',surprise:'Открытка-сюрприз',home:'Главная',cards:'Открытки',gif:'GIF',memes:'Мемы',design:'Дизайн',studio:'AI',favorites:'Избранное',
-  headline:['Скажите','от души'],sub:'Выберите открытку, добавьте свои слова или создайте что-то особенное с AI.',
+  account:'Мой кабинет',surprise:'Открытка-сюрприз',home:'Бесплатно',cards:'Открытки',gif:'GIF',memes:'Мемы',design:'Дизайн',studio:'AI-студия',favorites:'Избранное',
+  headline:['Готовые','открытки'],sub:'Выбирайте готовые дизайны, GIF, мемы и приглашения бесплатно.',
   picks:['День рождения','Спасибо','Для улыбки'],pickGroup:'Открытки на разные случаи',editCard:'Открыть в редакторе',
-  create:'Создать с AI',browse:'Выбрать открытку',choose:'Что отправим?',today:'Сегодня',all:'Все открытки',
+  create:'Создать с AI',browse:'Выбрать открытку',choose:'Бесплатные шаблоны',today:'Сегодня',all:'Все открытки',
   category:[['Открытки','На любой повод'],['GIF','Живые поздравления'],['Мемы','Со своим текстом'],['Приглашения','Для важных событий']],
   cardTitle:'Открытки',cardSub:'Найдите поздравление по поводу, стилю или слову.',
   gifTitle:'GIF-открытки',gifSub:'Выберите анимацию и отправьте её близким.',
@@ -33,10 +33,10 @@ const copy={
   save:'Скачать PNG',share:'Отправить',close:'Закрыть редактор',privacy:'Конфиденциальность'
  },
  lv:{
-  account:'Mans profils',surprise:'Pārsteiguma kartīte',home:'Sākums',cards:'Kartītes',gif:'GIF',memes:'Mēmes',design:'Dizains',studio:'MI',favorites:'Izlase',
-  headline:['Pasakiet','no sirds'],sub:'Izvēlieties kartīti, pievienojiet savus vārdus vai radiet ko īpašu ar MI.',
+  account:'Mans profils',surprise:'Pārsteiguma kartīte',home:'Bezmaksas',cards:'Kartītes',gif:'GIF',memes:'Mēmes',design:'Dizains',studio:'MI studija',favorites:'Izlase',
+  headline:['Gatavās','kartītes'],sub:'Izvēlieties gatavus dizainus, GIF, mēmes un ielūgumus bez maksas.',
   picks:['Dzimšanas diena','Paldies','Lai pasmaidītu'],pickGroup:'Kartītes dažādiem notikumiem',editCard:'Atvērt redaktorā',
-  create:'Izveidot ar MI',browse:'Izvēlēties kartīti',choose:'Ko nosūtīsim?',today:'Šodien',all:'Visas kartītes',
+  create:'Izveidot ar MI',browse:'Izvēlēties kartīti',choose:'Bezmaksas veidnes',today:'Šodien',all:'Visas kartītes',
   category:[['Kartītes','Jebkuram notikumam'],['GIF','Animēti apsveikumi'],['Mēmes','Ar savu tekstu'],['Ielūgumi','Svarīgiem notikumiem']],
   cardTitle:'Kartītes',cardSub:'Atrodiet apsveikumu pēc notikuma, stila vai atslēgvārda.',
   gifTitle:'GIF kartītes',gifSub:'Izvēlieties animāciju un nosūtiet to tuvajiem.',
@@ -48,16 +48,16 @@ const copy={
   save:'Lejupielādēt PNG',share:'Nosūtīt',close:'Aizvērt redaktoru',privacy:'Privātums'
  }
 };
-const x=()=>copy[lang];const make=(tag,cls)=>{const a=el(tag);if(cls)a.className=cls;return a};const nav=document.querySelector('.main-tabs');const navKeys=['home','cards','gif','memes','design','studio'];const initialView=view;
+const x=()=>copy[lang];const make=(tag,cls)=>{const a=el(tag);if(cls)a.className=cls;return a};const nav=document.querySelector('.main-tabs');const navKeys=['studio','home','cards','gif','memes','design'];const initialView=view;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const params=new URLSearchParams(location.search);let screen=initialView==='catalog'?(params.has('category')?'cards':'home'):initialView;
+const params=new URLSearchParams(location.search);let screen=initialView==='catalog'?(params.has('category')?'cards':'studio'):initialView;
 const existing={cards:$('tab-catalog'),memes:$('tab-memes'),design:$('tab-design'),studio:$('tab-studio')};const oldFav=$('tab-favorites');
 const tabs={home:make('button'),cards:existing.cards,gif:make('button'),memes:existing.memes,design:existing.design,studio:existing.studio};
 tabs.home.id='tab-home';tabs.gif.id='tab-gif';nav.replaceChildren(...navKeys.map(k=>tabs[k]));
 const header=document.querySelector('main>header'),languageButtons=header.querySelector('div');const headerTools=make('div','header-tools');const fav=oldFav;fav.className='header-favorite';const profile=make('button','header-favorite header-account');
 profile.type='button';profile.id='tab-account';profile.innerHTML=icon('account');profile.onclick=()=>pickView('account');
 headerTools.append(languageButtons,fav,profile);header.append(headerTools);header.insertBefore(nav,headerTools);
-$('brand').onclick=()=>pickView('home');
+$('brand').onclick=()=>pickView('studio');
 const hero=document.querySelector('.hero'),dashboard=make('section','home-dashboard');dashboard.id='homeDashboard';
 const banner=make('div','home-banner'),bannerCopy=make('div','home-banner-copy');
 const headline=make('h1'),headlineAccent=make('em'),headlineText=document.createTextNode('');
@@ -179,7 +179,16 @@ const refNote=$('refNote'),referencePrivacy=studio.querySelector('a[href^="/priv
 photoSettings.append($('photoLabel'),$('photo'),refNote,referencePrivacy,$('clearAIPhoto'));
 const pilot=$('pilot');pilot.remove();
 const accountControls=Array.from(studio.children).filter(node=>!['aiWaiting','result'].includes(node.id));
-studioForm.append(pilot,prompt,settings,photoSettings,...accountControls);
+const promptLabel=make('label','ai-prompt-label');promptLabel.htmlFor='brief';
+const ideas=make('div','ai-ideas'),ideaLabels=[
+ ['Маме на день рождения','Mammai dzimšanas dienā','Тёплая открытка маме на день рождения, нежные пионы, светлые тона, текст «Мамочка, с днём рождения!»','Sirsnīga dzimšanas dienas kartīte mammai, maigas peonijas, gaiši toņi, teksts «Mammu, daudz laimes!»'],
+ ['Признание в любви','Mīlestības apliecinājums','Романтическая открытка с вечерним светом, минимализм, текст «Я тебя люблю»','Romantiska kartīte vakara gaismā, minimālisms, teksts «Es tevi mīlu»'],
+ ['Приглашение','Ielūgums','Элегантное свадебное приглашение, акварельные цветы, место для имён и даты','Elegants kāzu ielūgums, akvareļa ziedi, vieta vārdiem un datumam']
+];
+const ideaButtons=ideaLabels.map(v=>{const b=make('button');b.type='button';b.onclick=()=>{$('brief').value=v[lang==='ru'?2:3];$('brief').dispatchEvent(new Event('input',{bubbles:true}));$('brief').focus()};ideas.append(b);return b});
+const optionsPanel=make('details','ai-options'),optionsLabel=make('summary');optionsPanel.append(optionsLabel,settings,photoSettings);
+const freeLink=make('button','ai-free-link');freeLink.type='button';freeLink.onclick=()=>pickView('home');
+studioForm.append(promptLabel,prompt,ideas,optionsPanel,pilot,...accountControls,freeLink);
 
 const studioOutput=make('div','studio-output'),resultTitle=make('h2'),resultHint=make('p');
 const resultPlaceholder=make('div','studio-output-empty');
@@ -217,7 +226,15 @@ function syncShell(){
  cta.innerHTML=icon('studio')+'<span></span>';cta.lastElementChild.textContent=l.create;
  choose.textContent=l.choose;today.textContent=l.today;all.textContent=l.all;
  for(const [i,n] of catNodes.entries()){n.strong.textContent=l.category[i][0];n.small.textContent=l.category[i][1]}
- resultTitle.textContent=l.result;resultHint.textContent=l.resultHint;
+ const ru=lang==='ru';
+ $('studioTitle').textContent=ru?'Открытка, которую создаёте вы':'Kartīte, ko radāt jūs';
+ $('studioText').textContent=ru?'Опишите идею. AI создаст персональный дизайн и поздравление — с нуля.':'Aprakstiet ideju. MI radīs personalizētu dizainu un apsveikumu no jauna.';
+ promptLabel.textContent=ru?'Какую открытку создадим?':'Kādu kartīti izveidosim?';
+ optionsLabel.textContent=ru?'Стиль, формат, фото и варианты':'Stils, formāts, foto un varianti';
+ freeLink.textContent=ru?'Перейти к бесплатным шаблонам →':'Pāriet uz bezmaksas veidnēm →';
+ ideaButtons.forEach((b,i)=>b.textContent=ideaLabels[i][ru?0:1]);
+ resultTitle.textContent=ru?'Ваша идея — ваш дизайн':'Jūsu ideja — jūsu dizains';
+ resultHint.textContent=ru?'Пример оформления. Здесь появится ваш результат.':'Noformējuma piemērs. Šeit būs jūsu rezultāts.';
  const heads={cards:[l.cardTitle,l.cardSub],gif:[l.gifTitle,l.gifSub],memes:[l.memeTitle,l.memeSub],design:[l.designTitle,l.designSub],favorites:[l.favTitle,l.favSub]};pageHead.hidden=!heads[screen];if(heads[screen]){pageMark.innerHTML=icon(screen);sectionTitle.textContent=heads[screen][0];sectionSub.textContent=heads[screen][1]}
  if(screen==='gif')$('animationHeading').hidden=true;else $('animationHeading').hidden=false;
  if(screen==='design')$('professionalHeading').hidden=true;else $('professionalHeading').hidden=false;
@@ -225,8 +242,8 @@ function syncShell(){
 }
 const previous=pickView;let restoring=false,sequence=0,editorTracked=false,booting=true;const back=make('button','header-favorite od-back');back.innerHTML=icon('back');header.prepend(back);
 const routeState=()=>({od:true,screen,seq:sequence,editor:false,category:category,style:$('style').value,query:$('search').value,scroll:window.scrollY});
-function routeURL(target){const u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('category');u.searchParams.delete('style');if(target==='home')u.searchParams.delete('view');else u.searchParams.set('view',target);return u.pathname+u.search}
-function refreshBack(){back.hidden=screen==='home'&&!history.state?.editor;back.setAttribute('aria-label',lang==='ru'?'Назад':'Atpakaļ');back.title=back.getAttribute('aria-label')}
+function routeURL(target){const u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('category');u.searchParams.delete('style');u.searchParams.set('view',target);return u.pathname+u.search}
+function refreshBack(){back.hidden=screen==='studio'&&!history.state?.editor;back.setAttribute('aria-label',lang==='ru'?'Назад':'Atpakaļ');back.title=back.getAttribute('aria-label')}
 function animateRoute(reverse){
  if(reducedMotion.matches)return;
  const entrance=screen==='home'?banner:screen==='studio'?studioHeading:screen==='account'?account.pane.querySelector('.account-hero'):pageHead;
@@ -236,10 +253,10 @@ function animateRoute(reverse){
   {duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}
  );
 }
-function go(next,fromPop=false,state=null){const target=next==='catalog'?'cards':navKeys.includes(next)||['favorites','account'].includes(next)?next:'home';if(!fromPop&&target===screen&&!booting)return;if(!fromPop&&!booting){history.replaceState(routeState(),'');sequence++;history.pushState({od:true,screen:target,seq:sequence,editor:false},'',routeURL(target))}
+function go(next,fromPop=false,state=null){const target=next==='catalog'?'cards':navKeys.includes(next)||['favorites','account'].includes(next)?next:'studio';if(!fromPop&&target===screen&&!booting)return;if(!fromPop&&!booting){history.replaceState(routeState(),'');sequence++;history.pushState({od:true,screen:target,seq:sequence,editor:false},'',routeURL(target))}
 screen=target;previous(screen==='home'||screen==='cards'?'catalog':screen);if(state&&['cards','home','favorites'].includes(screen)){category=state.category||'all';$('style').value=state.style||'all';$('search').value=state.query||'';filters();render()}syncShell();refreshBack();window.scrollTo({top:state?.scroll||0,behavior:'instant'});if(!booting)animateRoute(fromPop)}
 pickView=function(next){go(next)};
-function goBack(){if($('creativeDialog').open){$('creativeDialog').close();return}if($('preview').open){$('preview').close();return}if(history.state?.od&&history.state.seq>0)history.back();else if(screen!=='home')go('home')}
+function goBack(){if($('creativeDialog').open){$('creativeDialog').close();return}if($('preview').open){$('preview').close();return}if(history.state?.od&&history.state.seq>0)history.back();else if(screen!=='studio')go('studio')}
 back.onclick=goBack;
 window.addEventListener('popstate',e=>{const state=e.state;if(!state?.od)return;restoring=true;sequence=state.seq||0;if($('creativeDialog').open&&!state.editor){$('creativeDialog').close();editorTracked=false}if(state.screen!==screen)go(state.screen,true,state);else if(!state.editor){window.scrollTo({top:state.scroll||0,behavior:'instant'});refreshBack()}if(state.editor&&!$('creativeDialog').open){const card=VISUALS.find(v=>v.id===state.templateId);if(card){window.openCardEditor(card);editorTracked=true}else history.replaceState(routeState(),'')}queueMicrotask(()=>{restoring=false})});
 let gesture=null;document.addEventListener('touchstart',e=>{gesture=null;if(e.touches.length!==1||e.target.closest('.od-showcase-track,#creativeDialog'))return;const t=e.touches[0];if(t.clientX>30||(t.clientX>14&&e.target.closest('input,textarea,select,[contenteditable],.filters')))return;gesture={x:t.clientX,y:t.clientY,claimed:false,seq:history.state?.seq,editor:!!history.state?.editor}}, {passive:true});document.addEventListener('touchmove',e=>{if(!gesture||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;if(!gesture.claimed&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}if(dx>8&&dx>Math.abs(dy)*1.4){gesture.claimed=true;if(e.cancelable)e.preventDefault()}},{passive:false});document.addEventListener('touchend',e=>{if(!gesture)return;const g=gesture;gesture=null;const t=e.changedTouches[0];if(g.claimed&&t&&t.clientX-g.x>70&&Math.abs(t.clientY-g.y)<(t.clientX-g.x)*.65&&history.state?.seq===g.seq&&!!history.state?.editor===g.editor)goBack()},{passive:true});document.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
@@ -313,6 +330,6 @@ new MutationObserver(()=>{
 dlg.addEventListener('close',()=>{setOpen();account.sync(screen==='account')});window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);
 controls.addEventListener('focusin',e=>{if(!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;setTimeout(()=>{if(!dlg.open||document.activeElement!==e.target)return;const a=e.target.getBoundingClientRect(),b=controls.getBoundingClientRect();if(a.bottom>b.bottom)controls.scrollTop+=a.bottom-b.bottom+12;else if(a.top<b.top)controls.scrollTop-=b.top-a.top+12},180)});
 const postDaily=renderDaily;renderDaily=function(){postDaily();syncEditor()};setTab('text');syncEditor();
-if(navKeys.includes(params.get('view'))||['favorites','account'].includes(params.get('view')))go(params.get('view'),true);else if(initialView==='catalog'&&!params.has('category'))go('home',true);else{if(initialView==='catalog')screen='cards';syncShell()}if(screen==='cards'){const cat=params.get('category'),sty=params.get('style');if(CATEGORY_LABELS[cat]&&Object.hasOwn(CATEGORY_LABELS,cat))category=cat;if([...$('style').options].some(o=>o.value===sty))$('style').value=sty;filters();render()}history.replaceState(routeState(),'');booting=false;refreshBack();
+if(navKeys.includes(params.get('view'))||['favorites','account'].includes(params.get('view')))go(params.get('view'),true);else if(initialView==='catalog'&&!params.has('category'))go('studio',true);else{if(initialView==='catalog')screen='cards';syncShell()}if(screen==='cards'){const cat=params.get('category'),sty=params.get('style');if(CATEGORY_LABELS[cat]&&Object.hasOwn(CATEGORY_LABELS,cat))category=cat;if([...$('style').options].some(o=>o.value===sty))$('style').value=sty;filters();render()}history.replaceState(routeState(),'');booting=false;refreshBack();
 })();
 

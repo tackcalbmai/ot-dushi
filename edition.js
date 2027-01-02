@@ -34,7 +34,7 @@
   emptyBody.textContent=tr('Нажмите сердечко на понравившейся открытке.','Nospiediet sirsniņu pie kartītes, kas jums patīk.');
   explore.textContent=tr('Открыть каталог','Skatīt kartītes');
   suggest.textContent=tr('Использовать запрос в AI-студии','Izmantot aprakstu MI studijā');
-  document.title=tr('No sirds — открытки и приглашения','No sirds — kartītes un ielūgumi');
+  document.title=tr('No sirds — AI-студия открыток','No sirds — MI kartīšu studija');
  };
  function syncFilters(){
   const nodes=[...$('filters').children];

@@ -1,0 +1,54 @@
+/* AI is the product. Free templates remain accessible without changing access rules. */
+:root{--accent:#8d2143;--soft:#f7e7e9;--ink:#30272b;--green:#8d2143}
+.brand img{mix-blend-mode:normal;filter:none;object-fit:contain}
+.main-tabs::before{background:#8d2143}
+.main-tabs button[data-ai-primary],.main-tabs button#tab-studio:not([aria-pressed=true]){color:#8d2143;font-weight:750}
+.main-tabs button#tab-studio[aria-pressed=true]{color:white}
+#studioPanel{grid-template-columns:minmax(0,1.3fr) minmax(0,.82fr);align-items:start}
+#studioPanel .studio-heading{display:block;padding:18px 0 7px;margin:0}
+#studioPanel .studio-heading .section-mark{display:none}
+#studioPanel #studioTitle{font:400 clamp(36px,5.3vw,72px)/1.02 Georgia,serif;letter-spacing:-.055em;max-width:900px;color:#33242b}
+#studioPanel #studioText{color:#75666b;max-width:620px;font-size:clamp(.94rem,1.6vw,1.14rem);line-height:1.55;margin:9px 0 0}
+#studioPanel .studio-form,#studioPanel .studio-output{border-radius:20px;box-shadow:0 12px 40px #5924390b;background:#fffcfa;border-color:#e8dadd}
+#studioPanel .studio-form{padding:clamp(16px,2.7vw,32px)}
+.ai-prompt-label{display:block;font-weight:740;font-size:1.05rem;margin-bottom:12px}
+#studioPanel .studio-prompt{background:#fff;border:1px solid #d6bbc3;border-radius:13px}
+#studioPanel .studio-prompt:focus-within{border-color:#a74361;box-shadow:0 0 0 3px #a7436119}
+#studioPanel #brief{min-height:130px;line-height:1.6;font-size:16px}
+.ai-ideas{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
+#studioPanel .ai-ideas button{width:auto;margin:0;border:1px solid #ead4db;background:#faf0f3;color:#76223e;font-size:.81rem;min-height:36px;padding:7px 11px;border-radius:100px}
+#studioPanel .ai-ideas button:hover{background:#f1dce4}
+.ai-options{border-top:1px solid #ebdfe2;border-bottom:1px solid #ebdfe2;margin-bottom:14px;padding:12px 0;color:#6b4351}
+.ai-options summary{font-weight:650;font-size:.9rem;cursor:pointer;min-height:26px}
+#studioPanel #pilot{background:#f8f0ed;color:#6f4a44;border-radius:8px}
+#studioPanel #studioButton:not(:disabled){background:#8d2143;border:1px solid #8d2143;border-radius:12px;box-shadow:0 6px 16px #8d21432c;font-weight:750}
+#studioPanel #studioButton:disabled{border-radius:12px}
+#studioPanel .studio-form>.ai-free-link{background:transparent;border:0;color:#73646a;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;box-shadow:none;width:100%;margin:12px 0 0}
+#studioPanel .studio-output{padding:0;overflow:hidden;background:#f4e3e3;border-color:#ead6da}
+#studioPanel .studio-output-empty{padding:0 0 25px}
+#studioPanel .studio-output-art{width:100%;aspect-ratio:4/4.2;transform:none;padding:0;margin:0 0 22px;box-shadow:none;background:#ece0de;border-radius:0}
+#studioPanel .studio-output-art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+#studioPanel .studio-output-empty h2{font:400 clamp(22px,2.5vw,32px)/1.15 Georgia,serif;padding:0 18px}
+#studioPanel .studio-output-empty p{padding:0 18px;font-size:.87rem}
+#studioPanel .studio-output:has(#result:not([hidden]),#aiWaiting:not([hidden])){padding:16px}
+.home-category{display:flex!important;position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#fffefa;border:1px solid #e8dada;min-height:0;padding:0;gap:0;overflow:hidden}
+.home-category::after{display:none!important}
+.home-category .home-category-art{display:block!important;position:relative!important;order:-1;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:1.35;min-height:0;transform:none!important;border-radius:0;overflow:hidden}
+.home-category .home-category-art img{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover}
+.home-category .home-category-copy{text-shadow:none;color:var(--ink);padding:12px 10px}
+.home-category .home-category-copy small{color:#78666b}
+@media(max-width:700px){
+ #studioPanel{grid-template-columns:minmax(0,1fr);gap:10px}
+ #studioPanel .studio-heading{padding:8px 0 3px}
+ #studioPanel #studioTitle{font-size:clamp(32px,9vw,45px);max-width:520px}
+ #studioPanel #studioText{font-size:.91rem;margin:7px 0 0}
+ #studioPanel .studio-form{padding:13px;border-radius:16px}
+ #studioPanel #brief{min-height:105px}
+ .ai-prompt-label{margin-bottom:8px}
+ .ai-ideas{gap:5px;margin:9px 0 12px}
+ #studioPanel .ai-ideas button{min-height:34px;padding:5px 9px;font-size:.74rem}
+ .ai-options{padding:8px 0;margin-bottom:10px}
+ .main-tabs button span{font-size:clamp(8px,2.6vw,11px)}
+ #studioPanel .studio-output:not(:has(#result:not([hidden]),#aiWaiting:not([hidden]))){display:none}
+}
+@media(max-width:355px){body:not([data-screen=home]) .brand{background-image:url('/brand/no-sirds-mark.svg')}}
