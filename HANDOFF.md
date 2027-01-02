@@ -166,3 +166,5 @@
 - Next: bounded source-aware edits in isolated worktree, tests and review before publication. No secrets or paid API calls.
 
 - Local worker first run: isolated agent/local-ui worktree, npm install exit 0, worker exit 0 in 198s with full npm test. Proposed banner change instead of keyboard focus; rejected and restored CSS. Next: restrict editable selectors to task scope and add targeted assertions. GitHub push requires browser authentication; no deployment.
+
+- Scoped worker: focus outline 2px to 3px only, full npm test exit 0 in 154s. Reviewed and cherry-picked. Next: queue and scheduled execution; production readiness not yet verified.
