@@ -51,7 +51,7 @@ body { background: var(--bg); }
 }
 
 /* Accessible interaction feedback; no changes to layout or business state. */
-:where(button,a,input,select,textarea):focus-visible { outline: 2px solid #792440; outline-offset: 3px; }
+:where(button,a,input,select,textarea):focus-visible { outline: 3px solid #792440; outline-offset: 3px; }
 :where(button,a)[aria-disabled=true], button:disabled { cursor: not-allowed; }
 #filters button[aria-pressed=true] { border-color: #b77589; }
 #studioPanel .od-variant-gallery button[aria-pressed=true] { border-color: #792440; box-shadow: 0 0 0 1px #792440; }
