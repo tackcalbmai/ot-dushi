@@ -164,3 +164,5 @@
 - Ollama installed, qwen2.5-coder:3b downloaded. GPU generation timed out; CPU returned 42 and generated a read-only plan in ~/od-agent/plan.txt. Prototype ~/od-agent/agent.py is not an autonomous editor yet. Plan repeats completed tasks; no publication permission for model.
 - npm test completed exit 0 with Chrome on Windows. No application changes or new deployment in this session.
 - Next: bounded source-aware edits in isolated worktree, tests and review before publication. No secrets or paid API calls.
+
+- Local worker first run: isolated agent/local-ui worktree, npm install exit 0, worker exit 0 in 198s with full npm test. Proposed banner change instead of keyboard focus; rejected and restored CSS. Next: restrict editable selectors to task scope and add targeted assertions. GitHub push requires browser authentication; no deployment.
