@@ -44,7 +44,18 @@ async function run(){
    console.log(width,lang,screen,'OK');
   }
   await p.goto('https://test.local/?lang='+lang);
-  await check('home');
+  await check('studio');
+  assert.ok(await p.locator('#brief').isVisible());
+  assert.ok(await p.locator('#studioButton').isVisible());
+  assert.equal(await p.locator('.ai-options').getAttribute('open'),null);
+  await click('.ai-ideas button');assert.ok((await p.inputValue('#brief')).length>35);
+  await p.fill('#brief','');await click('.ai-options summary');assert.ok(await p.locator('#genFormat').isVisible());await click('.ai-options summary');
+  assert.ok(await p.locator('#brand img').evaluate(async i=>{await i.decode();return i.src.endsWith('.svg')&&i.naturalWidth>0}));
+  await click('.ai-free-link');await check('home');
+  assert.equal(new URL(p.url()).searchParams.get('view'),'home');
+  await p.reload();await check('home');
+  await p.locator('.home-category-art img').first().evaluate(i=>i.decode());
+  assert.ok(await p.locator('.home-category').first().evaluate(b=>{const a=b.querySelector('img').getBoundingClientRect();return a.width>=b.clientWidth-2&&a.height>60}),'full-width category image');
   assert.ok(await p.evaluate(()=>[...document.styleSheets].some(s=>s.href?.includes('/open-ui-motion.css'))),'design stylesheet loaded');
   assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--od-surface').trim()),'#fffdfa');
   assert.ok(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));

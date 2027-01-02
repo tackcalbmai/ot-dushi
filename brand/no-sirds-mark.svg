@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 204" role="img" aria-labelledby="title"><title id="title">No sirds</title><defs>
+<linearGradient id="red" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f16b77"/><stop offset=".22" stop-color="#cb274b"/><stop offset=".58" stop-color="#9f1134"/><stop offset=".82" stop-color="#74112d"/><stop offset="1" stop-color="#c62b4e"/></linearGradient>
+<linearGradient id="rose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd0b6"/><stop offset=".29" stop-color="#f59b83"/><stop offset=".65" stop-color="#df5d65"/><stop offset="1" stop-color="#b92d4d"/></linearGradient>
+<linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5a0921"/><stop offset=".42" stop-color="#9d1838"/><stop offset="1" stop-color="#e25967"/></linearGradient>
+<linearGradient id="tail" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#97102f"/><stop offset=".5" stop-color="#d94358"/><stop offset="1" stop-color="#ef8e7d"/></linearGradient>
+</defs><g id="ribbon-heart">
+<!-- Two folded bow loops, behind the intertwined heart. -->
+<path fill="url(#fold)" d="M108 43C88 14 57 3 35 15C22 23 14 41 22 52C35 68 75 58 108 43ZM98 42C73 49 48 53 34 46C52 28 79 32 98 42Z" fill-rule="evenodd"/>
+<path fill="url(#red)" d="M24 46C22 34 34 17 48 13C67 7 88 20 109 43L97 49C73 29 44 29 24 46Z"/>
+<path fill="url(#fold)" d="M112 43C131 14 164 5 184 18C198 27 205 45 196 54C181 68 143 57 112 43ZM122 42C147 34 171 31 184 46C170 54 145 50 122 42Z" fill-rule="evenodd"/>
+<path fill="url(#rose)" d="M196 46C199 34 187 17 173 14C153 9 132 21 111 43L123 49C146 31 177 29 196 46Z"/>
+<!-- Deep red inner diagonal (N) and the red outer heart ribbon. -->
+<path fill="url(#fold)" d="M48 77L72 61L116 119C122 128 126 139 121 150L108 161Z"/>
+<path fill="url(#red)" d="M110 196C87 177 45 148 25 120C6 93 9 61 34 49C61 36 93 50 111 76L100 91C87 72 67 61 51 70C34 80 36 103 51 123C65 143 91 166 110 182Z"/>
+<path fill="none" stroke="#f88c97" stroke-width="1.5" opacity=".8" d="M25 67C41 45 75 45 99 72M19 93C20 129 74 168 107 190"/>
+<!-- Coral side loops back as an S and crosses the diagonal. -->
+<path fill="url(#fold)" d="M112 79C132 48 164 37 189 50C214 65 218 96 197 124C184 141 165 155 145 169L119 189L109 180L135 157C154 141 176 122 185 102C195 80 182 66 165 67C150 68 132 82 124 96Z"/>
+<path fill="url(#rose)" d="M109 76C131 48 161 39 186 53C207 65 210 86 199 106C187 130 158 147 133 169C121 180 119 188 110 196C104 183 107 166 124 153C146 135 175 119 181 100C185 85 175 72 160 73C143 74 129 87 125 99C120 112 132 118 147 123L130 136C105 125 96 105 109 76Z"/>
+<path fill="none" stroke="#ffd0bb" stroke-width="1.5" opacity=".87" d="M114 81C142 47 176 51 191 69M197 90C191 124 144 142 122 173"/>
+<!-- Bind the bow in the centre. -->
+<rect x="100" y="33" width="21" height="28" rx="8" fill="url(#red)" transform="rotate(-5 110 47)"/>
+<rect x="109" y="34" width="13" height="26" rx="5" fill="url(#rose)" transform="rotate(-5 115 47)"/>
+<path d="M106 36Q108 47 105 57" fill="none" stroke="#fba2a3" stroke-width="1.2"/>
+</g></svg>
