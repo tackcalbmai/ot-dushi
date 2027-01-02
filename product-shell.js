@@ -19,7 +19,7 @@ function icon(k){return '<svg xmlns="http://www.w3.org/2000/svg" width="24" heig
 const copy={
  ru:{
   account:'Мой кабинет',surprise:'Открытка-сюрприз',home:'Главная',cards:'Открытки',gif:'GIF',memes:'Мемы',design:'Дизайн',studio:'AI',favorites:'Избранное',
-  headline:['Открытки','от души'],sub:'Добавьте свои слова и отправьте открытку близкому человеку.',
+  headline:['Скажите','от души'],sub:'Выберите открытку, добавьте свои слова или создайте что-то особенное с AI.',
   picks:['День рождения','Спасибо','Для улыбки'],pickGroup:'Открытки на разные случаи',editCard:'Открыть в редакторе',
   create:'Создать с AI',browse:'Выбрать открытку',choose:'Что отправим?',today:'Сегодня',all:'Все открытки',
   category:[['Открытки','На любой повод'],['GIF','Живые поздравления'],['Мемы','Со своим текстом'],['Приглашения','Для важных событий']],
@@ -34,7 +34,7 @@ const copy={
  },
  lv:{
   account:'Mans profils',surprise:'Pārsteiguma kartīte',home:'Sākums',cards:'Kartītes',gif:'GIF',memes:'Mēmes',design:'Dizains',studio:'MI',favorites:'Izlase',
-  headline:['Kartītes','no sirds'],sub:'Pievienojiet savus vārdus un nosūtiet kartīti kādam mīļam cilvēkam.',
+  headline:['Pasakiet','no sirds'],sub:'Izvēlieties kartīti, pievienojiet savus vārdus vai radiet ko īpašu ar MI.',
   picks:['Dzimšanas diena','Paldies','Lai pasmaidītu'],pickGroup:'Kartītes dažādiem notikumiem',editCard:'Atvērt redaktorā',
   create:'Izveidot ar MI',browse:'Izvēlēties kartīti',choose:'Ko nosūtīsim?',today:'Šodien',all:'Visas kartītes',
   category:[['Kartītes','Jebkuram notikumam'],['GIF','Animēti apsveikumi'],['Mēmes','Ar savu tekstu'],['Ielūgumi','Svarīgiem notikumiem']],
@@ -73,7 +73,36 @@ const letter=make('button','featured-letter');
 letter.type='button';
 const photo=make('img');photo.src='/brand/letter.webp';photo.alt='';photo.fetchPriority='high';
 const label=make('span','letter-link');label.innerHTML=icon('studio')+'<span></span>';
-letter.append(photo,label);art.append(letter);
+letter.append(photo,label);
+const showcase=make('div','od-showcase'),track=make('div','od-showcase-track'),showcaseControls=make('div','od-showcase-controls'),dots=make('div','od-showcase-dots');
+const showcaseSlides=[letter],showcaseLabels=[label.lastElementChild];
+letter.classList.add('od-showcase-slide');
+for(const [target,src] of [['cards','/templates/ai/bouquet-sunlit.webp'],['design','/templates/photos/2026-12-03/batch/wedding-rings.webp']]){
+ const slide=make('button','od-showcase-slide'),image=make('img'),caption=make('span','letter-link');
+ slide.type='button';image.src=src;image.alt='';image.loading='lazy';caption.innerHTML=icon(target)+'<span></span>';
+ slide.append(image,caption);slide.onclick=()=>pickView(target);showcaseSlides.push(slide);showcaseLabels.push(caption.lastElementChild);
+}
+track.append(...showcaseSlides);showcase.append(track,showcaseControls);art.append(showcase);
+const prevSlide=make('button'),nextSlide=make('button');
+prevSlide.type=nextSlide.type='button';prevSlide.innerHTML=icon('back');nextSlide.innerHTML=icon('back');nextSlide.firstElementChild.style.transform='rotate(180deg)';
+let selectedSlide=0,frame=0;
+const dotButtons=showcaseSlides.map((_,i)=>{const b=make('button');b.type='button';b.onclick=()=>moveSlide(i);dots.append(b);return b});
+showcaseControls.append(prevSlide,dots,nextSlide);
+function setSlide(i){selectedSlide=i;dotButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));showcaseSlides.forEach((b,j)=>{b.tabIndex=i===j?0:-1});prevSlide.disabled=i===0;nextSlide.disabled=i===showcaseSlides.length-1}
+function moveSlide(i){i=Math.max(0,Math.min(showcaseSlides.length-1,i));track.scrollTo({left:track.clientWidth*i,behavior:reducedMotion.matches?'instant':'smooth'});setSlide(i)}
+prevSlide.onclick=()=>moveSlide(selectedSlide-1);nextSlide.onclick=()=>moveSlide(selectedSlide+1);
+track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(track.clientWidth)setSlide(Math.max(0,Math.min(showcaseSlides.length-1,Math.round(track.scrollLeft/track.clientWidth))))})},{passive:true});
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();moveSlide(selectedSlide+(e.key==='ArrowRight'?1:-1));dotButtons[selectedSlide].focus()}});
+new ResizeObserver(()=>{if(track.clientWidth)track.scrollTo({left:track.clientWidth*selectedSlide,behavior:'instant'})}).observe(track);
+setSlide(0);
+function syncShowcase(){
+ const labels=[x().surprise,x().cards,x().design];const ru=lang==='ru';
+ track.setAttribute('aria-label',ru?'Подборка открыток':'Kartīšu izlase');
+ showcaseControls.setAttribute('aria-label',ru?'Управление подборкой':'Izlases vadība');
+ prevSlide.setAttribute('aria-label',ru?'Предыдущая':'Iepriekšējā');nextSlide.setAttribute('aria-label',ru?'Следующая':'Nākamā');
+ showcaseLabels.forEach((node,i)=>{node.textContent=labels[i];showcaseSlides[i].setAttribute('aria-label',labels[i]);dotButtons[i].setAttribute('aria-label',labels[i])});
+}
+
 function syncFeatured(){label.lastElementChild.textContent=x().surprise;letter.setAttribute('aria-label',x().surprise)}
 const sectionHead=make('div','home-section-head'),choose=make('h2');sectionHead.append(choose);
 const categories=make('div','home-categories');
@@ -181,7 +210,7 @@ function syncShell(){
  document.body.dataset.screen=screen;
  nav.dataset.hasActive=String(navKeys.includes(screen));
  nav.style.setProperty('--tab-index',Math.max(0,navKeys.indexOf(screen)));
- syncFeatured();if(lastTopicLang!==lang){drawTopics();lastTopicLang=lang}
+ syncFeatured();syncShowcase();if(lastTopicLang!==lang){drawTopics();lastTopicLang=lang}
  $('ru').setAttribute('aria-pressed',String(lang==='ru'));$('lv').setAttribute('aria-pressed',String(lang==='lv'));
  headlineText.data=l.headline[0];headlineAccent.textContent=l.headline[1];sub.textContent=l.sub;
  browseCards.textContent=l.browse;
@@ -213,7 +242,7 @@ pickView=function(next){go(next)};
 function goBack(){if($('creativeDialog').open){$('creativeDialog').close();return}if($('preview').open){$('preview').close();return}if(history.state?.od&&history.state.seq>0)history.back();else if(screen!=='home')go('home')}
 back.onclick=goBack;
 window.addEventListener('popstate',e=>{const state=e.state;if(!state?.od)return;restoring=true;sequence=state.seq||0;if($('creativeDialog').open&&!state.editor){$('creativeDialog').close();editorTracked=false}if(state.screen!==screen)go(state.screen,true,state);else if(!state.editor){window.scrollTo({top:state.scroll||0,behavior:'instant'});refreshBack()}if(state.editor&&!$('creativeDialog').open){const card=VISUALS.find(v=>v.id===state.templateId);if(card){window.openCardEditor(card);editorTracked=true}else history.replaceState(routeState(),'')}queueMicrotask(()=>{restoring=false})});
-let gesture=null;document.addEventListener('touchstart',e=>{gesture=null;if(e.touches.length!==1||e.target.closest('.featured-letter,#creativeDialog'))return;const t=e.touches[0];if(t.clientX>30||(t.clientX>14&&e.target.closest('input,textarea,select,[contenteditable],.filters')))return;gesture={x:t.clientX,y:t.clientY,claimed:false,seq:history.state?.seq,editor:!!history.state?.editor}}, {passive:true});document.addEventListener('touchmove',e=>{if(!gesture||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;if(!gesture.claimed&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}if(dx>8&&dx>Math.abs(dy)*1.4){gesture.claimed=true;if(e.cancelable)e.preventDefault()}},{passive:false});document.addEventListener('touchend',e=>{if(!gesture)return;const g=gesture;gesture=null;const t=e.changedTouches[0];if(g.claimed&&t&&t.clientX-g.x>70&&Math.abs(t.clientY-g.y)<(t.clientX-g.x)*.65&&history.state?.seq===g.seq&&!!history.state?.editor===g.editor)goBack()},{passive:true});document.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
+let gesture=null;document.addEventListener('touchstart',e=>{gesture=null;if(e.touches.length!==1||e.target.closest('.od-showcase-track,#creativeDialog'))return;const t=e.touches[0];if(t.clientX>30||(t.clientX>14&&e.target.closest('input,textarea,select,[contenteditable],.filters')))return;gesture={x:t.clientX,y:t.clientY,claimed:false,seq:history.state?.seq,editor:!!history.state?.editor}}, {passive:true});document.addEventListener('touchmove',e=>{if(!gesture||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;if(!gesture.claimed&&Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)){gesture=null;return}if(dx>8&&dx>Math.abs(dy)*1.4){gesture.claimed=true;if(e.cancelable)e.preventDefault()}},{passive:false});document.addEventListener('touchend',e=>{if(!gesture)return;const g=gesture;gesture=null;const t=e.changedTouches[0];if(g.claimed&&t&&t.clientX-g.x>70&&Math.abs(t.clientY-g.y)<(t.clientX-g.x)*.65&&history.state?.seq===g.seq&&!!history.state?.editor===g.editor)goBack()},{passive:true});document.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
 const daily=renderDaily;renderDaily=function(){daily();syncShell();refreshBack()};
 const langStudio=studioLanguage;studioLanguage=function(){langStudio();syncShell()};
 $('quickGIF').onclick=()=>pickView('gif');

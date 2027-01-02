@@ -49,6 +49,14 @@ async function run(){
   assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--od-surface').trim()),'#fffdfa');
   assert.ok(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));
   await p.locator('.featured-letter img').evaluate(i=>i.decode());
+  assert.ok(await p.evaluate(()=>[...document.styleSheets].some(s=>s.href?.includes('/brand-refresh.css'))),'brand stylesheet loaded');
+  await click('.od-showcase-controls > button:last-child');
+  await p.waitForFunction(()=>document.querySelector('.od-showcase-dots button:nth-child(2)').getAttribute('aria-pressed')==='true');
+  await p.waitForFunction(()=>{const t=document.querySelector('.od-showcase-track');return Math.abs(t.scrollLeft-t.clientWidth)<2});
+  await click('.od-showcase-controls > button:first-child');
+  await p.waitForFunction(()=>document.querySelector('.od-showcase-dots button:first-child').getAttribute('aria-pressed')==='true');
+  await p.waitForFunction(()=>document.querySelector('.od-showcase-track').scrollLeft<2);
+  assert.equal(await p.locator('.featured-letter').getAttribute('tabindex'),'0');
   await click('.home-browse');await check('cards');
   await p.selectOption('#topicChooser','church');await p.reload();
   assert.equal(await p.inputValue('#topicChooser'),'church');
