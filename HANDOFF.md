@@ -158,3 +158,9 @@
 - Предыдущий production d609f54e подтверждён READY на публичном домене, пользователь не увидел существенной разницы.
 - Цель: заметная смена композиции и визуальной иерархии. CSS f8ab3512: тёмный вишнёвый hero, светлая CTA, крупнее категории, навигация, галерея, студия и кабинет. index 24eaff42: cache key. Без изменений контента и бизнес-логики.
 - Изменения сохранены в main для автоматической публикации по запросу пользователя. Новые CI и визуальная проверка не подтверждены. Следующий шаг: проверить READY, публичный домен, контраст и раскладку на мобильном и desktop; исправить регрессии.
+
+## 02.01.2027 - Local automation prototype
+- Goal: zero additional paid services; persistent local task execution with tests and safe publication gates.
+- Ollama installed, qwen2.5-coder:3b downloaded. GPU generation timed out; CPU returned 42 and generated a read-only plan in ~/od-agent/plan.txt. Prototype ~/od-agent/agent.py is not an autonomous editor yet. Plan repeats completed tasks; no publication permission for model.
+- npm test completed exit 0 with Chrome on Windows. No application changes or new deployment in this session.
+- Next: bounded source-aware edits in isolated worktree, tests and review before publication. No secrets or paid API calls.
